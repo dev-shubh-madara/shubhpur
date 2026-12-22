@@ -1,6 +1,6 @@
 // how every surface in the city reacts to light
 import { THREE } from './core.js';
-export const U = { night: { value: 0 }, time: { value: 0 }, sig: { value: 0 }, tC: { value: null }, tN: { value: null }, tB: { value: null }, tP: { value: null }, tL: { value: null }, tH: { value: null }, tLm: { value: null }, lmK: { value: new THREE.Vector4() }, uM: { value: [] }, uT: { value: [] }, wind: { value: new THREE.Vector3(.8, .5, 1) }, eye: { value: new THREE.Vector3() } };
+export const U = { night: { value: 0 }, time: { value: 0 }, sig: { value: 0 }, tC: { value: null }, tN: { value: null }, tB: { value: null }, tP: { value: null }, tPN: { value: null }, tL: { value: null }, tH: { value: null }, tLm: { value: null }, lmK: { value: new THREE.Vector4() }, uM: { value: [] }, uT: { value: [] }, wind: { value: new THREE.Vector3(.8, .5, 1) }, eye: { value: new THREE.Vector3() } };
 // scanned material, size in metres, bump, roughness, then a tint and how much of the original colour to keep
 const K = { 1: [0, 3.2, .9, 1], 2: [1, 1.6, 1.3, 1], 3: [2, 2.6, 1.2, 1, [1.35, 1.12, 1.0], .85], 4: [3, 4.2, .8, 1, [1.12, 1.1, 1.05], .8], 9: [5, 3.4, 1.2, 1, [.62, .80, .42], .75], 10: [0, 3.2, .9, 1], 11: [6, 2.0, .6, 1.1], 12: [5, 2, 1, 1, [.5, .8, .36], .8], 13: [26, 2, 1, 1], 14: [4, 2.6, 1.0, 1, [1.02, .98, .92], .85], 15: [0, 3.2, .9, 1], 16: [0, 3.2, .9, 1], 17: [7, 5, 1.4, 1], 18: [27, 3.2, 1.1, 1], 19: [8, 4.5, 1.0, 1, [1.12, 1.05, .94], 1], 20: [14, 1.9, 1, .9, [1.05, 1.05, 1.02], 1], 21: [16, 1.9, 1, .9, [1.5, 1.7, 2.1], 1], 22: [15, 1.9, 1, .9, [1.0, .80, .66], .8], 23: [9, 4.2, 1.1, 1, [.86, .82, .80], 1], 24: [10, 3.2, 1, 1, [1.75, 1.42, 1.0], .4], 25: [13, 2.6, 1, .8, [1.25, 1.27, 1.3], 1], 26: [11, 2.6, 1, .9, [.34, .52, .74], .3], 27: [12, 2.6, 1, 1, [1.6, 1.5, 1.4], 1],
   28: [17, 4.6, 1, 1, [1.78, 1.64, 1.30], .7], 29: [18, 4.6, 1, 1, [1.60, 1.38, 1.18], .8], 30: [19, 4.6, 1, 1, [1.16, 1.18, 1.16], .9], 31: [20, 4.4, 1, 1, [1.52, 1.42, 1.16], .7], 32: [21, 4.4, 1, 1, [1.62, 1.42, 1.38], .6], 33: [22, 4.6, 1, 1, [1.52, 1.78, 1.42], .55], 34: [23, 4.6, 1, 1, [1.30, 1.28, 1.20], .9], 35: [24, 4.4, 1, 1, [1.20, 1.42, 1.68], .55], 36: [21, 4.4, 1, 1, [1.50, 1.10, .96], .6], 37: [25, 4.6, 1, 1, [1.62, 1.50, 1.64], .55], 38: [0, 3.2, .9, 1] };
@@ -41,7 +41,12 @@ varying vec4 vTint;
 uniform sampler2D tH;
 #endif
 #ifdef PERSON
-uniform sampler2DArray tP; varying vec3 vBp;
+uniform sampler2DArray tP, tPN; varying vec3 vBp; float gLay;
+#endif
+#ifdef HELD
+varying vec3 vBp;
+#endif
+#ifdef PERSON
 float fold(vec3 p){ vec2 a = vec2(p.x*9.+sin(p.y*7.)*.5, p.y*4.5), b = vec2(p.z*9., p.y*4.5+3.); return vn(a)*.6+vn(b)*.6+vn(a*2.7)*.22; }
 #endif
 float ln1(float u, float c, float w){ float f = fwidth(u)+1e-5; return (1.-smoothstep(w-f*.6, w+f*.6, abs(u-c)))*min(1., w/f*1.4); }
@@ -62,8 +67,9 @@ gKind = floor(vX.w+.5); gBase = pow(vC.rgb, vec3(2.2)); gRough = clamp(vX.y/255.
 #ifdef CAR
 if (gKind == 3.) { gBase = vTint.rgb; gRough = .30; float fl = hh21(floor(vWp.xz*900.)+floor(vWp.y*900.)); gRough += .05*fl; }
 #elif defined( PERSON )
-if (ly > .5) gBase = textureGrad(tP, vec3(vT, ly-1.), gx, gy).rgb*mix(vec3(1.), gBase, step(.02, dot(gBase, vec3(1.)))); 
-{ float l = dot(gBase, vec3(.3, .6, .1)); gBase = mix(vec3(l), gBase, .84)*1.02; float tx = dist < 14. ? hh21(floor(vBp.xy*340.)+floor(vBp.z*340.)) : .5; gBase *= .90+.20*tx; gAO = .55+.45*smoothstep(.0, .5, vBp.y); }
+{ vec4 c = texture(tP, vec3(vT, ly-1.), -.35); gLay = mod(ly-1., 4.); float a = gLay > 2.5 || (gLay > 1.5) ? c.a : 1.; if (gLay > 1.5) { a = (a-.42)/max(fwidth(a), .0001)+.5; if (a < .02) discard; diffuseColor.a = clamp(a, 0., 1.); } gBase *= c.rgb; gKind = 0.; gAO = .62+.38*smoothstep(.0, .55, vBp.y); if (gLay < .5) { gBase = mix(vec3(dot(gBase, vec3(.3, .6, .1))), gBase, .86)*vec3(1.42, 1.38, 1.36); gRough = .54; } else if (gLay < 1.5) gBase *= 1.12; else if (gLay > 2.5) { gRough = .74; gBase *= .8+.5*vn(vec2(vT.x*190., vT.y*12.)); } }
+#elif defined( HELD )
+{ float a = vn(vBp.zy*vec2(60., 260.)), b = vn(vBp.zy*vec2(900., 900.)+vBp.x*700.); gKind = 0.; gBase *= gMetal > .4 ? .80+.35*a : .72+.55*vn(vBp.zy*vec2(24., 420.)+vBp.x*300.)*(gRough < .6 ? 1. : .5); gRough = clamp(gRough+(b-.5)*.10+(a-.5)*.12, .08, 1.); }
 #elif defined( HILL )
 { vec3 c = textureGrad(tH, vT, gx, gy).rgb; float st = smoothstep(.80, .62, wn.y); vec2 w1 = vWp.xz/4.6; vec3 g1 = texture(tC, vec3(w1, 26.)).rgb, g2 = texture(tC, vec3(w1*.31+.3, 5.)).rgb, rk = texture(tC, vec3(abs(wn.x) > abs(wn.z) ? vWp.zy/7. : vWp.xy/7., 7.)).rgb; vec3 g = mix(g1, g2, .45)*vec3(.80, .92, .56); g *= .62+.95*texture(tC, vec3(vWp.xz*.0061, 3.)).g*1.4; float lc = dot(c, vec3(.33)); gBase = mix(g*mix(1., lc*5.2, .5), rk*vec3(.95, .88, .80), clamp(st+smoothstep(.02, .10, c.r-c.g)*.6, 0., 1.)); vec3 m = texture(tN, vec3(w1, 26.)).rgb*2.-1.; gN = bump(wn, vec3(1., 0., 0.), vec3(0., 0., -1.), m, 1.1*smoothstep(160., 20., dist)); gRough = .95; }
 #else
@@ -107,17 +113,17 @@ else if (gKind == 4.) totalEmissiveRadiance += gBase*(.25+uNight*1.3);
 #endif
 else if (gKind >= 5. && gKind <= 7.) { float ph = mod(uSig+(vSeed.z > .5 ? 0. : 14.), 28.); float st = ph < 11.5 ? 7. : ph < 14. ? 6. : 5.; vec3 c = gKind == 5. ? vec3(1., .05, .02) : gKind == 6. ? vec3(1., .42, .02) : vec3(.03, 1., .22); totalEmissiveRadiance += c*(st == gKind ? 4.2 : .02); }`;
 export function material(o = {}) {
-  const m = new THREE.MeshStandardMaterial({ roughness: 1, metalness: 1, transparent: !!o.glass, depthWrite: !o.glass, side: o.double ? THREE.DoubleSide : THREE.FrontSide }), D = {}; for (const k of ['car', 'glass', 'wall', 'hill', 'person', 'nearfade']) if (o[k]) D[k.toUpperCase()] = 1; m.defines = { ...m.defines, ...D, STANDARD: '' }; m.customProgramCacheKey = () => 'city'+Object.keys(D).join();
-  m.onBeforeCompile = s => { Object.assign(s.uniforms, { uNight: U.night, uTime: U.time, uSig: U.sig, tC: U.tC, tN: U.tN, tB: U.tB, tP: U.tP, tH: U.tH, uM: U.uM, uT: U.uT, tLm: U.tLm, lmK: U.lmK });
+  const m = new THREE.MeshStandardMaterial({ roughness: 1, metalness: 1, transparent: !!o.glass, depthWrite: !o.glass, side: o.double ? THREE.DoubleSide : THREE.FrontSide }), D = {}; for (const k of ['car', 'glass', 'wall', 'hill', 'person', 'nearfade', 'held']) if (o[k]) D[k.toUpperCase()] = 1; m.defines = { ...m.defines, ...D, STANDARD: '' }; m.customProgramCacheKey = () => 'city'+Object.keys(D).join();
+  m.onBeforeCompile = s => { Object.assign(s.uniforms, { uNight: U.night, uTime: U.time, uSig: U.sig, tC: U.tC, tN: U.tN, tB: U.tB, tP: U.tP, tPN: U.tPN, tH: U.tH, uM: U.uM, uT: U.uT, tLm: U.tLm, lmK: U.lmK });
     s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>
 attribute vec4 aCol; attribute vec4 aX; varying vec4 vC; varying vec4 vX; varying vec2 vT; varying vec3 vSeed; varying vec3 vWp; varying vec3 vWn;
 #ifdef CAR
 attribute vec4 iTint; varying vec4 vTint;
 #endif
-#ifdef PERSON
+#if defined( PERSON ) || defined( HELD )
 varying vec3 vBp;
 #endif`).replace('#include <project_vertex>', `#include <project_vertex>
-#ifdef PERSON
+#if defined( PERSON ) || defined( HELD )
 vBp = position;
 #endif
 vC = aCol; vX = aX; vec4 wq = vec4(transformed, 1.); vec3 wnn = objectNormal;
@@ -134,7 +140,7 @@ vT = uv;
 #endif`);
     s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>'+HEAD).replace('#include <map_fragment>', SURF).replace('#include <roughnessmap_fragment>', 'float roughnessFactor = clamp(gRough, .05, 1.);').replace('#include <metalnessmap_fragment>', 'float metalnessFactor = gMetal;').replace('#include <normal_fragment_maps>', `
 #if defined( PERSON )
-if (gMetal < .5) { float hf = fold(vBp)*.012, w3 = hh21(floor(vBp.xy*520.))*.0; vec2 dh = vec2(dFdx(hf), dFdy(hf))*smoothstep(26., 4., length(vViewPosition)); vec3 sx = dFdx(-vViewPosition), sy = dFdy(-vViewPosition), r1 = cross(sy, normal), r2 = cross(normal, sx); float dt = dot(sx, r1); vec3 gr = sign(dt)*(dh.x*r1+dh.y*r2); normal = normalize(abs(dt)*normal-gr*1.5); }
+if (vX.w > .5 && length(vViewPosition) < 26.) { vec3 m = texture(tPN, vec3(vT, floor(vX.w+.5)-1.)).rgb*2.-1.; vec3 q0 = dFdx(-vViewPosition), q1 = dFdy(-vViewPosition); vec2 s0 = dFdx(vT), s1 = dFdy(vT); vec3 N = normal, q1p = cross(q1, N), q0p = cross(N, q0), T = q1p*s0.x+q0p*s1.x, B = q1p*s0.y+q0p*s1.y; float k = inversesqrt(max(max(dot(T, T), dot(B, B)), 1e-12)); normal = normalize(T*k*m.x*1.25+B*k*m.y*1.25+N*max(m.z, .3)); }
 #elif !defined( CAR )
 normal = normalize((viewMatrix*vec4(gN, 0.)).xyz);
 #ifdef DOUBLE_SIDED

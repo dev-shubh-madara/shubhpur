@@ -10,29 +10,35 @@ You are Rudra, back in Shubhpur after three years. Bhau wants the family garage,
 
 - Drive six vehicles: a hatchback, a tiny city car, a sports sedan, a supercar, a superbike and an auto
 - Play six story missions, from a simple pickup to a ring road race and a final chase
-- Get chased by the police, with up to five stars
+- Fight with your hands: punches that chain together, kicks, blocking and dodging
+- Buy six guns and their bullets from Pappu Hardware, near the garage
+- Clear five gang hideouts for cash. They come back after a while
+- Get chased by the police, with up to five stars. Use a gun and they bring theirs
 - Repair, repaint, upgrade and buy vehicles in the garage
 - Carry passengers in the auto for money
 - Find 12 brass kettles hidden around the city
 
 Traffic keeps left, signals work, trees move in the wind, and the city goes from day to night. Progress is saved in your browser.
 
-The first load is about 29 MB, so give it a moment on a slow connection. The browser keeps the files, and it opens much faster after that.
+The first load is about 34 MB, so give it a moment on a slow connection. The browser keeps the files, and it opens much faster after that.
 
 ## Controls
 
 | Key | Action |
 | --- | --- |
 | W A S D | Walk and drive |
-| Mouse | Look around, click to punch |
+| Mouse | Look around, left click to punch or shoot |
+| Right click | Aim, or block with bare hands |
+| F | Kick |
+| Tab | Hold for the weapon wheel, 1 to 7 also work |
 | Shift | Sprint |
-| Space | Jump, handbrake in a vehicle |
+| Space | Jump, dodge in a fight, handbrake in a vehicle |
 | E | Enter, leave, talk |
 | M | Map, click it to set a route |
 | T | Take passengers in the auto |
 | G | Call your own vehicle |
 | H / B | Horn / look back |
-| R | Radio |
+| R | Reload, radio in a vehicle |
 | C | Camera distance |
 | Enter | Skip talking |
 | Esc | Pause |
@@ -53,7 +59,7 @@ Graphics is set to automatic and adjusts itself to your machine. If it still fee
 
 ## How it is put together
 
-Plain JavaScript modules and [three.js](https://threejs.org), with no build step. The city, vehicles and people were modelled in Blender and packed into the `data` folder.
+Plain JavaScript modules and [three.js](https://threejs.org), with no build step. The city, vehicles and guns were modelled in Blender. The people are MakeHuman bodies moved by real motion recordings. Everything is packed into the `data` folder.
 
 | File | What it does |
 | --- | --- |
@@ -62,6 +68,10 @@ Plain JavaScript modules and [three.js](https://threejs.org), with no build step
 | `src/vehicle.js` | Driving, damage and car collisions |
 | `src/traffic.js` | Traffic and parked cars |
 | `src/people.js`, `src/player.js` | Pedestrians, Rudra and the camera |
+| `src/rig.js` | Skeletons: walking, blending, falling, getting up |
+| `src/combat.js` | Punches, bullets and how enemies fight |
+| `src/arms.js`, `src/armoury.js` | Weapon wheel, crosshair and the gun shop |
+| `src/gangs.js` | Gang hideouts |
 | `src/police.js` | Wanted level and chases |
 | `src/missions.js` | Story, taxi fares and collectibles |
 | `src/shade.js`, `src/look.js` | Surfaces, sun, sky, street lights, smoke |
@@ -76,6 +86,8 @@ Plain JavaScript modules and [three.js](https://threejs.org), with no build step
 - [three.js](https://threejs.org), MIT licence
 - Surface textures and skies from [Poly Haven](https://polyhaven.com), CC0
 - Trees grown with [ez-tree](https://github.com/dgreenheck/ez-tree) by Daniel Greenheck, including its leaf photos, MIT licence
+- Bodies, clothes and skins from [MakeHuman](http://www.makehumancommunity.org), CC0
+- The motion data used in this project was obtained from [mocap.cs.cmu.edu](http://mocap.cs.cmu.edu). The database was created with funding from NSF EIA-0196217
 - Barlow, Teko and Hind fonts, SIL Open Font License
 
 The licence texts are in `licenses`.

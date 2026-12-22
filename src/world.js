@@ -1,21 +1,24 @@
 // loads the packed city and draws it with one shared material
 import { THREE, G, XW, XE, YS, wx, wy, WX, WY, X0, X1, Y0, Y1, RIVER, riverX, clamp, lerp, hash } from './core.js';
 import { U, material, leafMaterial, leafDepth } from './shade.js'; import { addModel, addObject, buildBatches, hide, matrixOf } from './batch.js'; import { grassMask, maskDone, buildGrass } from './grass.js'; export { U, material };
-export const FILES = { 'city.json': 711997, 'city.bin': 3590410, 'cars.json': 14614, 'cars.bin': 9292022, 'mat-color.jpg': 5435568, 'mat-normal.jpg': 7592660, 'leaves.webp': 459450, 'sky-day.jpg': 82815, 'sky-eve.jpg': 91122, 'trees.json': 5982, 'trees.bin': 2677058, 'signs.jpg': 2019994, 'hills.jpg': 706788, 'rudra.glb': 1115450, 'kaka-chaiwala.glb': 422334, 'meera-student.glb': 445506, 'shanti-aunty.glb': 449474, 'verma-ji.glb': 421414, 'havaldar-pandey.glb': 440642 };
+export const FILES = { 'city.json': 711997, 'city.bin': 3590410, 'cars.json': 14614, 'cars.bin': 9292022, 'mat-color.webp': 3708896, 'mat-normal.webp': 3661044, 'leaves.webp': 459450, 'sky-day.jpg': 82815, 'sky-eve.jpg': 91122, 'trees.json': 5982, 'trees.bin': 2677058, 'signs.webp': 602566, 'hills.jpg': 706788, 'rudra.glb': 1115450, 'kaka-chaiwala.glb': 422334, 'meera-student.glb': 445506, 'shanti-aunty.glb': 449474, 'verma-ji.glb': 421414, 'havaldar-pandey.glb': 440642 };
 export const DATA = {};
 // 3D data travels as gzip inside a JSON string
 async function unpack(u) { const t = new TextDecoder('latin1').decode(u), bin = atob(t.slice(t.indexOf('"')+1, t.lastIndexOf('"'))), b = new Uint8Array(bin.length); for (let i = 0; i < b.length; i++) b[i] = bin.charCodeAt(i); return new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer() }
+const keep = f => new URL('data/'+f+'?size='+FILES[f], location.href).href;
 export async function download(onProgress) {
   const total = Object.values(FILES).reduce((a, b) => a+b), got = {}; const tell = () => onProgress(clamp(Object.values(got).reduce((a, b) => a+b, 0)/total, 0, 1));
+  // finished downloads are kept by the browser, so the game opens quickly the next time
+  let box_ = null; try { if (window.caches && !window.EMBED) { box_ = await caches.open('shubhpur-files'); const ok = new Set(Object.keys(FILES).map(keep)); for (const q of await box_.keys()) if (!ok.has(q.url)) await box_.delete(q) } } catch (_) { box_ = null }
   await Promise.all(Object.keys(FILES).map(async f => {
     if (window.EMBED) { const b = window.EMBED[f], bin = atob(b), u = new Uint8Array(bin.length); for (let i = 0; i < u.length; i++) u[i] = bin.charCodeAt(i); window.EMBED[f] = null; DATA[f] = u.buffer; got[f] = FILES[f]; tell(); return }
-    const z = /\.(bin|glb)$/.test(f), r = await fetch('data/'+(z ? f.replace(/\.\w+$/, '')+'-3d.json' : f)); if (!r.ok) throw new Error('Could not load '+f); if (!r.body) { const b = await r.arrayBuffer(); DATA[f] = z ? await unpack(new Uint8Array(b)) : b; got[f] = FILES[f]; tell(); return }
+    const z = /\.(bin|glb)$/.test(f), old = box_ && await box_.match(keep(f)).catch(() => null); if (old) { const b = new Uint8Array(await old.arrayBuffer()); DATA[f] = z ? await unpack(b) : b.buffer; got[f] = FILES[f]; tell(); return } const r = await fetch('data/'+(z ? f.replace(/\.\w+$/, '')+'-3d.json' : f)); if (!r.ok) throw new Error('Could not load '+f); if (!r.body) { const b = await r.arrayBuffer(); DATA[f] = z ? await unpack(new Uint8Array(b)) : b; got[f] = FILES[f]; tell(); return }
     const rd = r.body.getReader(), parts = []; let n = 0; for (;;) { const { done, value } = await rd.read(); if (done) break; parts.push(value); n += value.length; got[f] = Math.min(n, FILES[f]); tell() }
-    const u = new Uint8Array(n); let o = 0; for (const p of parts) { u.set(p, o); o += p.length } DATA[f] = z ? await unpack(u) : u.buffer;
+    const u = new Uint8Array(n); let o = 0; for (const p of parts) { u.set(p, o); o += p.length } if (box_ && u.length === FILES[f]) box_.put(keep(f), new Response(u.slice())).catch(() => {}); DATA[f] = z ? await unpack(u) : u.buffer;
   }));
 }
 export const json = f => JSON.parse(new TextDecoder().decode(DATA[f]));
-export const image = f => new Promise((ok, no) => { const i = new Image(), u = URL.createObjectURL(new Blob([DATA[f]], { type: 'image/jpeg' })); i.onload = () => ok(i); i.onerror = () => no(new Error('Bad image '+f)); i.src = u });
+export const image = f => new Promise((ok, no) => { const i = new Image(), u = URL.createObjectURL(new Blob([DATA[f]], { type: f.endsWith('webp') ? 'image/webp' : 'image/jpeg' })); i.onload = () => ok(i); i.onerror = () => no(new Error('Bad image '+f)); i.src = u });
 function layers(img, w, h, n, cols, sw, sh, ren, srgb) { const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d', { willReadFrequently: true, colorSpace: 'srgb' }), d = new Uint8Array(w*h*4*n); x.imageSmoothingQuality = 'high';
   for (let i = 0; i < n; i++) { x.save(); x.translate(0, h); x.scale(1, -1); x.drawImage(img, (i%cols)*sw, (i/cols|0)*sh, sw, sh, 0, 0, w, h); x.restore(); d.set(x.getImageData(0, 0, w, h).data, i*w*h*4) }
   const t = new THREE.DataArrayTexture(d, w, h, n); t.format = THREE.RGBAFormat; t.type = THREE.UnsignedByteType; if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.generateMipmaps = true; t.anisotropy = Math.min(8, ren.capabilities.getMaxAnisotropy()); t.needsUpdate = true; t.onUpdate = () => { t.image.data = null; t.onUpdate = null }; return t }
@@ -71,7 +74,7 @@ const LOOSE = { lamp: [.22, 9], signal: [.2, 6], pole: [.25, 9], bench: [.8, 1],
 const RANGE = [[330, 1700], [4000, 4000], [310, 310], [210, 1150], [4000, 4000]];
 export async function buildWorld(scene, ren, say = () => {}) {
   const J = json('city.json'), bin = DATA['city.bin'], big = G.settings.q === 'low' || ren.capabilities.maxTextureSize < 8192 ? 512 : 1024; T = J.terrain; HILLP = J.hill; W.places = J.places; W.hill = J.hill; const px = f => image(f).then(i => { DATA[f] = null; return i });
-  U.tC.value = layers(await px('mat-color.jpg'), big, big, 28, 4, 1024, 1024, ren, true); await say(); U.tN.value = layers(await px('mat-normal.jpg'), big, big, 28, 4, 1024, 1024, ren, false); await say(); U.tB.value = layers(await px('signs.jpg'), 2048, 1024, 7, 1, 2048, 1024, ren, true); await say();
+  U.tC.value = layers(await px('mat-color.webp'), big, big, 28, 4, 1024, 1024, ren, true); await say(); U.tN.value = layers(await px('mat-normal.webp'), big, big, 28, 4, 1024, 1024, ren, false); await say(); U.tB.value = layers(await px('signs.webp'), 2048, 1024, 7, 1, 2048, 1024, ren, true); await say();
   const bmp = await createImageBitmap(new Blob([DATA['leaves.webp']], { type: 'image/webp' }), { premultiplyAlpha: 'none', imageOrientation: 'flipY', colorSpaceConversion: 'none' }), lt = new THREE.Texture(bmp); lt.flipY = false; lt.colorSpace = THREE.SRGBColorSpace; lt.anisotropy = 4; lt.generateMipmaps = true; lt.minFilter = THREE.LinearMipmapLinearFilter; lt.needsUpdate = true; U.tL.value = lt;
   const hm = new THREE.Texture(await px('hills.jpg')); hm.colorSpace = THREE.SRGBColorSpace; hm.anisotropy = 8; hm.wrapS = hm.wrapT = THREE.RepeatWrapping; hm.needsUpdate = true; U.tH.value = hm; scene.add(W.root); W.mat = material();
   // everything that never moves becomes one mesh per kind

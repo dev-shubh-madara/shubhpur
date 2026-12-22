@@ -17,7 +17,7 @@ You are Rudra, back in Shubhpur after three years. Bhau wants the family garage,
 
 Traffic keeps left, signals work, trees move in the wind, and the city goes from day to night. Progress is saved in your browser.
 
-The first load is about 36 MB, so give it a moment on a slow connection.
+The first load is about 29 MB, so give it a moment on a slow connection. The browser keeps the files, and it opens much faster after that.
 
 ## Controls
 

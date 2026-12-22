@@ -1,7 +1,7 @@
 // loads the packed city and draws it with one shared material
 import { THREE, G, XW, XE, YS, wx, wy, WX, WY, X0, X1, Y0, Y1, RIVER, riverX, clamp, lerp, hash } from './core.js';
-export const U = { night: { value: 0 }, time: { value: 0 }, sig: { value: 0 }, tA: { value: null }, tB: { value: null } };
-export const FILES = { 'city.json': 711997, 'city.bin': 3590410, 'cars.json': 14614, 'cars.bin': 9292022, 'tiles.jpg': 1492891, 'signs.jpg': 1696346, 'hills.jpg': 706788, 'map.jpg': 796731, 'rudra.glb': 1115450, 'kaka-chaiwala.glb': 422334, 'meera-student.glb': 445506, 'shanti-aunty.glb': 449474, 'verma-ji.glb': 421414, 'havaldar-pandey.glb': 440642 };
+import { U, material, leafMaterial, leafDepth } from './shade.js'; import { addModel, addObject, buildBatches, hide, matrixOf } from './batch.js'; import { grassMask, maskDone, buildGrass } from './grass.js'; export { U, material };
+export const FILES = { 'city.json': 711997, 'city.bin': 3590410, 'cars.json': 14614, 'cars.bin': 9292022, 'mat-color.jpg': 5435568, 'mat-normal.jpg': 7592660, 'leaves.webp': 459450, 'sky-day.jpg': 82815, 'sky-eve.jpg': 91122, 'trees.json': 5982, 'trees.bin': 2677058, 'signs.jpg': 2019994, 'hills.jpg': 706788, 'rudra.glb': 1115450, 'kaka-chaiwala.glb': 422334, 'meera-student.glb': 445506, 'shanti-aunty.glb': 449474, 'verma-ji.glb': 421414, 'havaldar-pandey.glb': 440642 };
 export const DATA = {};
 // 3D data travels as gzip inside a JSON string
 async function unpack(u) { const t = new TextDecoder('latin1').decode(u), bin = atob(t.slice(t.indexOf('"')+1, t.lastIndexOf('"'))), b = new Uint8Array(bin.length); for (let i = 0; i < b.length; i++) b[i] = bin.charCodeAt(i); return new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer() }
@@ -16,73 +16,13 @@ export async function download(onProgress) {
 }
 export const json = f => JSON.parse(new TextDecoder().decode(DATA[f]));
 export const image = f => new Promise((ok, no) => { const i = new Image(), u = URL.createObjectURL(new Blob([DATA[f]], { type: 'image/jpeg' })); i.onload = () => ok(i); i.onerror = () => no(new Error('Bad image '+f)); i.src = u });
-function layers(img, w, h, n, cols, ren) {
-  const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d', { willReadFrequently: true }), d = new Uint8Array(w*h*4*n);
-  for (let i = 0; i < n; i++) { x.save(); x.translate(0, h); x.scale(1, -1); x.drawImage(img, (i%cols)*(cols > 1 ? 512 : 0), cols > 1 ? (i/cols|0)*512 : i*1024, cols > 1 ? 512 : 2048, cols > 1 ? 512 : 1024, 0, 0, w, h); x.restore(); d.set(x.getImageData(0, 0, w, h).data, i*w*h*4) }
-  const t = new THREE.DataArrayTexture(d, w, h, n); t.format = THREE.RGBAFormat; t.type = THREE.UnsignedByteType; t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.generateMipmaps = true; t.anisotropy = Math.min(8, ren.capabilities.getMaxAnisotropy()); t.needsUpdate = true; return t;
-}
+function layers(img, w, h, n, cols, sw, sh, ren, srgb) { const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d', { willReadFrequently: true, colorSpace: 'srgb' }), d = new Uint8Array(w*h*4*n); x.imageSmoothingQuality = 'high';
+  for (let i = 0; i < n; i++) { x.save(); x.translate(0, h); x.scale(1, -1); x.drawImage(img, (i%cols)*sw, (i/cols|0)*sh, sw, sh, 0, 0, w, h); x.restore(); d.set(x.getImageData(0, 0, w, h).data, i*w*h*4) }
+  const t = new THREE.DataArrayTexture(d, w, h, n); t.format = THREE.RGBAFormat; t.type = THREE.UnsignedByteType; if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.generateMipmaps = true; t.anisotropy = Math.min(8, ren.capabilities.getMaxAnisotropy()); t.needsUpdate = true; t.onUpdate = () => { t.image.data = null; t.onUpdate = null }; return t }
 export function geo(bin, m, glass) {
   const g = new THREE.BufferGeometry(), A = (T, o, n, s, nm) => new THREE.BufferAttribute(new T(bin, o, n*s), s, nm); g.setAttribute('position', A(Float32Array, m.p, m.v, 3)); g.setAttribute('normal', A(Int8Array, m.n, m.v, 4, true)); if (m.u !== undefined) g.setAttribute('uv', A(Float32Array, m.u, m.v, 2)); g.setAttribute('aCol', A(Uint8Array, m.c, m.v, 4, true)); g.setAttribute('aX', A(Uint8Array, m.x, m.v, 4)); g.setIndex(new THREE.BufferAttribute(new (m.w === 4 ? Uint32Array : Uint16Array)(bin, m.i, m.t*3), 1)); return g;
 }
-export function material(o = {}) {
-  const m = new THREE.MeshStandardMaterial({ roughness: 1, metalness: 1, transparent: !!o.glass, depthWrite: !o.glass, side: o.double ? THREE.DoubleSide : THREE.FrontSide }); m.defines = { ...(o.car ? { CAR: 1 } : {}), ...(o.glass ? { GLASS: 1 } : {}), ...(o.wall ? { WALL: 1 } : {}) }; m.customProgramCacheKey = () => 'city'+(o.car ? 'c' : '')+(o.glass ? 'g' : '')+(o.wall ? 'w' : '');
-  m.onBeforeCompile = s => {
-    Object.assign(s.uniforms, { uNight: U.night, uTime: U.time, uSig: U.sig, tA: U.tA, tB: U.tB });
-    s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>
-attribute vec4 aCol; attribute vec4 aX; varying vec4 vC; varying vec4 vX; varying vec2 vT; varying vec3 vSeed; varying vec3 vWp;
-#ifdef CAR
-attribute vec4 iTint; varying vec4 vTint;
-#else
-#endif`).replace('#include <project_vertex>', `#include <project_vertex>
-vC = aCol; vX = aX; vec4 wq = vec4(transformed, 1.);
-#ifdef USE_INSTANCING
-wq = instanceMatrix*wq; vSeed = vec3(instanceMatrix[3].xz, abs(instanceMatrix[0][0]));
-#else
-vSeed = vec3(0.);
-#endif
-vWp = (modelMatrix*wq).xyz;
-#ifdef CAR
-vTint = iTint; vT = vec2(0.);
-#else
-vT = uv;
-#endif`);
-    // three declares uv itself when a map is used; we never use one
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
-precision highp sampler2DArray; uniform float uNight, uTime, uSig; uniform sampler2DArray tA, tB; varying vec4 vC; varying vec4 vX; varying vec2 vT; varying vec3 vSeed; varying vec3 vWp; float gKind; vec3 gBase;
-#ifdef CAR
-varying vec4 vTint;
-#endif
-float h21(vec2 p){ p = fract(p*vec2(123.34, 456.21)); p += dot(p, p+45.32); return fract(p.x*p.y); }`).replace('#include <map_fragment>', `gKind = floor(vX.w+.5);
-#ifdef WALL
-{ float n = -vWp.z; if (vWp.y > -.3 && (abs(n+260.) < 10.6 || abs(n+20.) < 10.6 || abs(n-340.) < 10.6 || abs(n+700.) < 11.8 || abs(n-665.) < 11.8)) discard; }
-#endif
-#ifndef CAR
-{ float nd = length(vViewPosition); if (nd < 2.4 && vWp.y > .5) { float dz = fract(52.9829189*fract(dot(floor(gl_FragCoord.xy), vec2(.06711056, .00583715)))); if (nd < 1.2+dz*1.2) discard; } }
-#endif
- gBase = pow(vC.rgb, vec3(2.2)); float ly = floor(vX.x+.5); vec2 gx = dFdx(vT), gy = dFdy(vT);
-#ifndef CAR
-if (ly > 99.5) gBase *= textureGrad(tB, vec3(vT, ly-100.), gx, gy).rgb; else if (ly > .5) gBase *= textureGrad(tA, vec3(vT, ly-1.), gx, gy).rgb;
-#else
-if (gKind == 3.) gBase = vTint.rgb;
-#endif
-diffuseColor.rgb = gBase;
-#ifdef GLASS
-diffuseColor.a = max(vC.a, .22);
-#endif`).replace('#include <roughnessmap_fragment>', 'float roughnessFactor = clamp(vX.y/255., .06, 1.);').replace('#include <metalnessmap_fragment>', 'float metalnessFactor = vX.z/255.;').replace('#include <emissivemap_fragment>', `
-if (gKind == 1.) totalEmissiveRadiance += gBase*uNight*2.6;
-else if (gKind == 2.) { vec2 cell = floor(vec2(dot(vWp.xz, vec2(.38, .41)), vWp.y/3.05)); float on = step(.52, h21(cell+floor(vSeed.xy*.37))); float wv = h21(cell*1.7+3.1); totalEmissiveRadiance += on*uNight*(.18+.82*wv*wv)*(gBase*.35+mix(vec3(.85, .50, .18), vec3(.55, .62, .70), step(.8, h21(cell+9.)))*dot(gBase, vec3(.5)))*1.35; }
-#ifdef CAR
-else if (gKind == 4.) totalEmissiveRadiance += gBase*(.12+uNight*1.3+vTint.a*5.);
-#else
-else if (gKind == 4.) totalEmissiveRadiance += gBase*(.25+uNight*1.3);
-#endif
-else if (gKind >= 5. && gKind <= 7.) { float ph = mod(uSig+(vSeed.z > .5 ? 0. : 14.), 28.); float st = ph < 11.5 ? 7. : ph < 14. ? 6. : 5.; vec3 c = gKind == 5. ? vec3(1., .06, .03) : gKind == 6. ? vec3(1., .5, .04) : vec3(.05, 1., .25); totalEmissiveRadiance += c*(st == gKind ? 2.2 : .03); }
-#ifdef CAR
-else if (gKind == 8.) { float f = step(.5, fract(uTime*2.3+(gBase.r > gBase.b ? 0. : .5))); totalEmissiveRadiance += (gBase.r > gBase.b ? vec3(1., .02, .01) : vec3(.02, .12, 1.))*f*vTint.r*2.6; }
-#endif`);
-  }; return m;
-}
-export const W = { solids: [], loose: [], lamps: [], cells: [], root: new THREE.Group() };
+export const W = { solids: [], loose: [], lamps: [], root: new THREE.Group() };
 // ---------------------------------------------------------------- ground
 let T, HILLP;
 const upper = (a, v) => { let l = 0, h = a.length; while (l < h) { const m = l+h>>1; a[m] <= v ? l = m+1 : h = m } return l };
@@ -128,33 +68,36 @@ const SOLIDS = {
   'railway station': o => { box(...local(o, 0, 0), 27, 8, o.rot, 14); box(...local(o, -36, 0), 9, 8, o.rot, .8, { see: 1 }); box(...local(o, 36, 0), 9, 8, o.rot, .8, { see: 1 }); box(...local(o, 0, -23.2), 45, 4.2, o.rot, 1, { see: 1 }) }
 };
 const LOOSE = { lamp: [.22, 9], signal: [.2, 6], pole: [.25, 9], bench: [.8, 1], bins: [.6, 1], stall: [1.6, 3], thela: [1.0, 2.4], barrier: [.7, 1], busstop: [0, 3], hoarding: [0, 13] }, TREE = { neem: .34, banyan: 1.0, palm: .3, ashoka: .3 };
-export async function buildWorld(scene, ren) {
-  const J = json('city.json'), bin = DATA['city.bin']; T = J.terrain; HILLP = J.hill; W.places = J.places; W.hill = J.hill;
-  U.tA.value = layers(await image('tiles.jpg'), 512, 512, J.layers.small, 8, ren); U.tB.value = layers(await image('signs.jpg'), 2048, 1024, J.layers.big, 1, ren);
-  const mat = material(), hm = new THREE.TextureLoader().load(URL.createObjectURL(new Blob([DATA['hills.jpg']], { type: 'image/jpeg' }))); hm.colorSpace = THREE.SRGBColorSpace; hm.anisotropy = 8; hm.wrapS = hm.wrapT = THREE.RepeatWrapping; const hills = new THREE.MeshStandardMaterial({ map: hm, roughness: 1 }); scene.add(W.root); W.mat = mat;
-  const ORDER = { terrain: 0, 'river walls': 0, roads: -2, pavements: -2, crossings: -6, 'electric wires': 0 }, offs = {}; for (const k in ORDER) { offs[k] = mat; if (ORDER[k]) { const m = material(); m.polygonOffset = true; m.polygonOffsetFactor = m.polygonOffsetUnits = ORDER[k]; offs[k] = m } } offs['river walls'] = material({ wall: 1 });
-  for (const k in J.models) if (k[0] === '@') { const [n, cx, cz, hl] = k.slice(1).split('|'), me = new THREE.Mesh(geo(bin, J.models[k]), hl ? hills : offs[n]); me.receiveShadow = true; me.castShadow = false; me.matrixAutoUpdate = false; me.name = n; W.root.add(me); W.cells.push({ x: cx*220, z: cz*220, near: me, far: null, r: n === 'electric wires' ? 420 : n === 'crossings' ? 620 : 4000, r0: 4000 }) }
-  const by = new Map(), M4 = new THREE.Matrix4(), Q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), P = new THREE.Vector3(), S = new THREE.Vector3(), geos = {}, gg = n => geos[n] || (geos[n] = geo(bin, J.models[n])), C = 240;
-  for (let [mi, x, y, zz, rot, sc, grp] of J.objects) { const n = J.names[mi]; if (n === 'signal' && Math.abs(Math.sin(rot)) > .5 && Object.keys(WX).some(a => x-a < 0 && x-a > -14)) rot = -Math.PI/2; const k = n+'|'+Math.round(x/C)+'|'+Math.round(-y/C), o = { n, x, z: -y, y: zz, rot, sc, grp }; by.has(k) ? by.get(k).push(o) : by.set(k, [o]) }
-  const RANGE = [[330, 1700], [1e5, 1e5], [310, 310], [210, 1150], [1e5, 1e5]];
-  for (const [k, L] of by) {
-    const n = L[0].n, g = L[0].grp, me = new THREE.InstancedMesh(gg(n), mat, L.length); me.castShadow = me.receiveShadow = true; L.forEach((o, i) => { me.setMatrixAt(i, M4.compose(P.set(o.x, o.y, o.z), Q.setFromAxisAngle(up, o.rot), S.setScalar(o.sc))); o.me = me; o.i = i }); me.computeBoundingSphere(); W.root.add(me); let far = null;
-    if (J.models[n+'~far']) { far = new THREE.InstancedMesh(gg(n+'~far'), mat, L.length); far.instanceMatrix = me.instanceMatrix; far.receiveShadow = true; far.boundingSphere = me.boundingSphere; far.visible = false; W.root.add(far) }
-    const [, cx, cz] = k.split('|'), [r0, r] = RANGE[g]; W.cells.push({ x: cx*C, z: cz*C, near: me, far, r0: far ? r0 : r, r }); const kind = n.split(' ')[0], m = J.models[n];
-    for (const o of L) {
-      const f = SOLIDS[n] || SOLIDS[kind] || (n.startsWith('fountain') && SOLIDS.fountain);
-      if (f) f(o); else if (LOOSE[kind]) { const [r, h] = LOOSE[kind]; if (r) { o.solid = disc(o.x, o.z, r, h, { loose: o, see: 1 }); W.loose.push(o); if (kind === 'lamp') W.lamps.push(o) } else if (kind === 'busstop') box(...local(o, 0, -.7), 3.3, .2, o.rot, 3, { see: 1 }); else [-4, 4].forEach(e => disc(...local(o, e, 0), .3, 13)) }
-      else if (TREE[kind]) disc(o.x, o.z, TREE[kind]*o.sc, 5, { see: 1 }); else if (kind === 'bush') continue;
-      else if (kind === 'bridge') { const b = m.bb, w = b[3]-b[0], L_ = b[5]-b[2], cz_ = (b[2]+b[5])/2; [-1, 1].forEach(e => box(...local(o, e*(w/2-.15), cz_), .3, L_/2, o.rot, 1.4, { see: 1 })) }
-      else { const b = m.bb; box(...local(o, (b[0]+b[3])/2, (b[2]+b[5])/2), (b[3]-b[0])/2*o.sc, (b[5]-b[2])/2*o.sc, o.rot, m.h+o.y, { tag: kind }) }
-    }
-  }
+const RANGE = [[330, 1700], [4000, 4000], [310, 310], [210, 1150], [4000, 4000]];
+export async function buildWorld(scene, ren, say = () => {}) {
+  const J = json('city.json'), bin = DATA['city.bin'], big = G.settings.q === 'low' || ren.capabilities.maxTextureSize < 8192 ? 512 : 1024; T = J.terrain; HILLP = J.hill; W.places = J.places; W.hill = J.hill; const px = f => image(f).then(i => { DATA[f] = null; return i });
+  U.tC.value = layers(await px('mat-color.jpg'), big, big, 28, 4, 1024, 1024, ren, true); await say(); U.tN.value = layers(await px('mat-normal.jpg'), big, big, 28, 4, 1024, 1024, ren, false); await say(); U.tB.value = layers(await px('signs.jpg'), 2048, 1024, 7, 1, 2048, 1024, ren, true); await say();
+  const bmp = await createImageBitmap(new Blob([DATA['leaves.webp']], { type: 'image/webp' }), { premultiplyAlpha: 'none', imageOrientation: 'flipY', colorSpaceConversion: 'none' }), lt = new THREE.Texture(bmp); lt.flipY = false; lt.colorSpace = THREE.SRGBColorSpace; lt.anisotropy = 4; lt.generateMipmaps = true; lt.minFilter = THREE.LinearMipmapLinearFilter; lt.needsUpdate = true; U.tL.value = lt;
+  const hm = new THREE.Texture(await px('hills.jpg')); hm.colorSpace = THREE.SRGBColorSpace; hm.anisotropy = 8; hm.wrapS = hm.wrapT = THREE.RepeatWrapping; hm.needsUpdate = true; U.tH.value = hm; scene.add(W.root); W.mat = material();
+  // everything that never moves becomes one mesh per kind
+  const ORDER = { 'river walls': 0, crossings: -6, roads: -2, pavements: -2 }, S = {}, lawn = [[], []]; for (const k in J.models) if (k[0] === '@') { const [n, , , hl] = k.slice(1).split('|'), id = hl ? 'hills' : n; (S[id] ||= []).push(J.models[k]) }
+  for (const id in S) { const L = S[id], nv = L.reduce((a, m) => a+m.v, 0), nt = L.reduce((a, m) => a+m.t, 0), P = new Float32Array(nv*3), N = new Int8Array(nv*4), UV = new Float32Array(nv*2), C = new Uint8Array(nv*4), XX = new Uint8Array(nv*4), I = new Uint32Array(nt*3); let v = 0, t = 0; for (const m of L) { P.set(new Float32Array(bin, m.p, m.v*3), v*3); N.set(new Int8Array(bin, m.n, m.v*4), v*4); if (m.u !== undefined) UV.set(new Float32Array(bin, m.u, m.v*2), v*2); C.set(new Uint8Array(bin, m.c, m.v*4), v*4); XX.set(new Uint8Array(bin, m.x, m.v*4), v*4); const ix = new (m.w === 4 ? Uint32Array : Uint16Array)(bin, m.i, m.t*3); for (let q = 0; q < ix.length; q++) I[t*3+q] = ix[q]+v; v += m.v; t += m.t }
+    for (let q = 0; q < I.length; q += 3) if (N[I[q]*4+1] > 100 && ['hills', 'terrain', 'pavements', 'roads'].includes(id)) { const L = XX[I[q]*4], gr = id === 'hills' || L === 9; if (id === 'terrain' && !gr) continue; for (let c = 0; c < 3; c++) lawn[gr ? 0 : 1].push(P[I[q+c]*3], P[I[q+c]*3+1], P[I[q+c]*3+2]) }
+    const g = new THREE.BufferGeometry(), A = (a, s, nm) => new THREE.BufferAttribute(a, s, nm); g.setAttribute('position', A(P, 3)); g.setAttribute('normal', A(N, 4, true)); g.setAttribute('uv', A(UV, 2)); g.setAttribute('aCol', A(C, 4, true)); g.setAttribute('aX', A(XX, 4)); g.setIndex(A(I, 1)); const m = id === 'hills' ? material({ hill: 1 }) : id === 'river walls' ? material({ wall: 1 }) : id === 'electric wires' ? new THREE.MeshStandardMaterial({ color: 0x0c0c0d, roughness: 1, envMapIntensity: .25 }) : ORDER[id] ? material() : W.mat; if (ORDER[id]) { m.polygonOffset = true; m.polygonOffsetFactor = m.polygonOffsetUnits = ORDER[id] } const me = new THREE.Mesh(g, m); me.receiveShadow = true; me.matrixAutoUpdate = false; me.frustumCulled = false; me.name = id; W.root.add(me) }
+  { const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), v = new THREE.Vector3(); for (const [mi, x, y, zz, rot, sc, grp] of J.objects) { const n = J.names[mi], m = J.models[n]; if (grp !== 1 || !m) continue; M.compose(new THREE.Vector3(x, zz, -y), Q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), rot), new THREE.Vector3(sc, sc, sc)); const p = new Float32Array(bin, m.p, m.v*3), nn = new Int8Array(bin, m.n, m.v*4), ix = new (m.w === 4 ? Uint32Array : Uint16Array)(bin, m.i, m.t*3); for (let q = 0; q < ix.length; q += 3) if (nn[ix[q]*4+1] > 100 && p[ix[q]*3+1] < 1.6) for (let c = 0; c < 3; c++) { v.fromArray(p, ix[q+c]*3).applyMatrix4(M); lawn[1].push(v.x, v.y, v.z) } } }
+  { const city = [], out = []; for (let i = 0; i < lawn[0].length; i += 9) { const x = lawn[0][i], z = lawn[0][i+2], t = x > XW[0] && x < XE[5] && -z > YS[0] && -z < YS[10] && (x < XW[6] || x > XE[0]) && lawn[0][i+1] > .05 ? city : out; for (let c = 0; c < 9; c++) t.push(lawn[0][i+c]) } W.lawns = [out, null, city] }
+  grassMask(lawn[0], 1); grassMask(lawn[1], 0); maskDone(); await say();
+  const TJ = json('trees.json'), TB = DATA['trees.bin'], lm = leafMaterial(), ld = leafDepth(), obj = material({ nearfade: 1 }), tg = n => { const m = TJ[n], g = new THREE.BufferGeometry(), A = (Ty, o, s, nm) => new THREE.BufferAttribute(new Ty(TB, o, m.v*s), s, nm); g.setAttribute('position', A(Float32Array, m.p, 3)); g.setAttribute('normal', A(Int8Array, m.n, 4, true)); g.setAttribute('uv', A(Float32Array, m.u, 2)); g.setAttribute('aW', A(Uint8Array, m.w, 4)); g.setIndex(new THREE.BufferAttribute(new (m.w4 === 4 ? Uint32Array : Uint16Array)(TB, m.i, m.t*3), 1)); return g }, idx = {}, M4 = new THREE.Matrix4(), Q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), P = new THREE.Vector3(), SV = new THREE.Vector3();
+  const model = (n, g) => { if (idx[n] !== undefined) return idx[n]; if (TJ[n]) { const bush = n.startsWith('bush'); return idx[n] = addModel(n, [{ geo: tg(n), mat: lm, depth: ld, r: bush ? 26 : 46 }, { geo: tg(n+'~mid'), mat: lm, depth: ld, r: bush ? 90 : 165 }, { geo: tg(n+'~far'), mat: lm, depth: ld, r: bush ? 420 : 2400 }], { tree: true, small: bush }) } const m = J.models[n], f = J.models[n+'~far'], [r0, r] = RANGE[g], L = [{ geo: geo(bin, m), mat: obj, r: f ? r0 : r }]; if (f) L.push({ geo: geo(bin, f), mat: W.mat, r }); return idx[n] = addModel(n, L, { small: g === 2 }) };
+  for (let [mi, x, y, zz, rot, sc, grp] of J.objects) { const n = J.names[mi]; if (n === 'signal' && Math.abs(Math.sin(rot)) > .5 && Object.keys(WX).some(a => x-a < 0 && x-a > -14)) rot = -Math.PI/2; const o = { n, x, z: -y, y: zz, rot, sc, grp }, kind = n.split(' ')[0], m = J.models[n]; addObject(model(n, grp), M4.compose(P.set(o.x, o.y, o.z), Q.setFromAxisAngle(up, rot), SV.setScalar(sc)), o);
+    const f = SOLIDS[n] || SOLIDS[kind] || (n.startsWith('fountain') && SOLIDS.fountain);
+    if (f) f(o); else if (LOOSE[kind]) { const [r, h] = LOOSE[kind]; if (r) { o.solid = disc(o.x, o.z, r, h, { loose: o, see: 1 }); W.loose.push(o); if (kind === 'lamp') W.lamps.push(o) } else if (kind === 'busstop') box(...local(o, 0, -.7), 3.3, .2, o.rot, 3, { see: 1 }); else [-4, 4].forEach(e => disc(...local(o, e, 0), .3, 13)) }
+    else if (TREE[kind]) disc(o.x, o.z, TREE[kind]*o.sc, 5, { see: 1 }); else if (kind === 'bush') continue;
+    else if (kind === 'bridge') { const b = m.bb, w = b[3]-b[0], L_ = b[5]-b[2], cz_ = (b[2]+b[5])/2; [-1, 1].forEach(e => box(...local(o, e*(w/2-.15), cz_), .3, L_/2, o.rot, 1.4, { see: 1 })) }
+    else { const b = m.bb; box(...local(o, (b[0]+b[3])/2, (b[2]+b[5])/2), (b[3]-b[0])/2*o.sc, (b[5]-b[2])/2*o.sc, o.rot, m.h+o.y, { tag: kind }) } }
+  { // how much street light reaches every spot of the city
+    const LW = 1360, LH = 1040, cell = 1.4, d = new Float32Array(LW*LH), out = new Uint8Array(LW*LH); for (const o of W.lamps) { const lx = o.x+Math.sin(o.rot)*2.1, lz = o.z+Math.cos(o.rot)*2.1, ci = (lx+LW*cell/2+30)/cell, cj = (lz+LH*cell/2)/cell; for (let j = Math.max(0, cj-18|0); j < Math.min(LH, cj+19); j++) for (let i = Math.max(0, ci-18|0); i < Math.min(LW, ci+19); i++) { const r = Math.hypot(i+.5-ci, j+.5-cj)*cell; if (r < 25) d[j*LW+i] += (1+(r/8.5)**2)**-1.5*(1-(r/25)**2) } } for (let i = 0; i < d.length; i++) out[i] = Math.min(255, d[i]*150); const t = new THREE.DataTexture(out, LW, LH, THREE.RedFormat); t.minFilter = t.magFilter = THREE.LinearFilter; t.unpackAlignment = 1; t.needsUpdate = true; U.tLm.value = t; U.lmK.value.set(1/(LW*cell), 1/(LH*cell), (LW*cell/2+30)/(LW*cell), .5) }
+  buildBatches(W.root); buildGrass(scene, ground);
   // water
-  const wm = new THREE.MeshStandardMaterial({ color: 0x1d5f6b, roughness: .12, metalness: .1 }); wm.onBeforeCompile = s => { s.uniforms.uTime = U.time; s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vW;').replace('#include <project_vertex>', '#include <project_vertex>\nvW = (modelMatrix*vec4(transformed, 1.)).xyz;'); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vW; uniform float uTime;').replace('#include <normal_fragment_maps>', 'vec2 p = vW.xz; float t = uTime; vec3 wn = vec3(0., 1., 0.); for (int i = 0; i < 5; i++) { float a = float(i)*1.9+.4, f = .22*pow(1.75, float(i)); vec2 d = vec2(cos(a), sin(a)); wn.xz += d*cos(dot(p, d)*f+t*(.7+float(i)*.32))*.052; } normal = normalize((viewMatrix*vec4(normalize(wn), 0.)).xyz);') };
+  const wm = new THREE.MeshStandardMaterial({ color: 0x2b3a30, roughness: .09, metalness: .0 }); wm.envMapIntensity = 1.5; wm.onBeforeCompile = s => { s.uniforms.uTime = U.time; s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vW;').replace('#include <project_vertex>', '#include <project_vertex>\nvW = (modelMatrix*vec4(transformed, 1.)).xyz;'); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vW; uniform float uTime;').replace('#include <normal_fragment_maps>', 'vec2 p = vW.xz; float t = uTime, wd = length(vViewPosition); vec3 wn = vec3(0., 1., 0.); for (int i = 0; i < 6; i++) { float a = float(i)*2.4+.4, f = .16*pow(1.8, float(i)); vec2 d = vec2(cos(a), sin(a)); wn.xz += d*cos(dot(p, d)*f+t*(.6+float(i)*.34)+vn(p*f*.35)*6.)*.040; } vec2 n2 = vec2(vn(p*2.1+t*.6), vn(p*2.1-t*.5+9.))-.5; wn.xz += n2*.16*smoothstep(90., 5., wd); wn.xz *= smoothstep(900., 60., wd)*.8+.2; normal = normalize((viewMatrix*vec4(normalize(wn), 0.)).xyz);') };
   [[0, 2120, 6400, 2960], [70, -630, 260, 2560]].forEach(([x, z, w, d]) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d).rotateX(-Math.PI/2), wm); m.position.set(x, -2, z); m.receiveShadow = true; W.root.add(m) }); return W;
 }
 const looseGone = []; export function knock(o, vx, vz, scene) { // a car flattened a lamp, cart or bin
-  if (o.gone) return; o.gone = true; o.solid.off = true; const M = new THREE.Matrix4(); o.me.getMatrixAt(o.i, M); const mesh = new THREE.Mesh(o.me.geometry, W.mat); M.decompose(mesh.position, mesh.quaternion, mesh.scale); mesh.castShadow = true; scene.add(mesh); M.makeScale(0, 0, 0); o.me.setMatrixAt(o.i, M); o.me.instanceMatrix.needsUpdate = true; const sp = Math.hypot(vx, vz) || 1, tall = o.n === 'lamp' || o.n === 'pole' || o.n === 'signal'; looseGone.push({ o, mesh, vx: tall ? 0 : vx*.8, vz: tall ? 0 : vz*.8, vy: tall ? 0 : 2+sp*.18, ax: new THREE.Vector3(vz/sp, 0, -vx/sp), a: 0, t: 0, tall, q: mesh.quaternion.clone() });
+  if (o.gone) return; o.gone = true; o.solid.off = true; const M = new THREE.Matrix4(); matrixOf(o, M); const mesh = new THREE.Mesh(o.model.lods[0].geo, W.mat); M.decompose(mesh.position, mesh.quaternion, mesh.scale); mesh.castShadow = true; scene.add(mesh); hide(o, true); const sp = Math.hypot(vx, vz) || 1, tall = o.n === 'lamp' || o.n === 'pole' || o.n === 'signal'; looseGone.push({ o, mesh, vx: tall ? 0 : vx*.8, vz: tall ? 0 : vz*.8, vy: tall ? 0 : 2+sp*.18, ax: new THREE.Vector3(vz/sp, 0, -vx/sp), a: 0, t: 0, tall, q: mesh.quaternion.clone() });
 }
-export function stepLoose(dt, scene, px, pz) { for (let i = looseGone.length-1; i >= 0; i--) { const k = looseGone[i]; k.t += dt; if (k.tall) { k.w = (k.w || .6)+dt*4; k.a = Math.min(Math.PI/2-.04, k.a+k.w*dt); k.mesh.quaternion.setFromAxisAngle(k.ax, k.a).multiply(k.q) } else { k.vy -= 14*dt; k.mesh.position.x += k.vx*dt; k.mesh.position.z += k.vz*dt; k.mesh.position.y += k.vy*dt; const g = heightAt(k.mesh.position.x, k.mesh.position.z)+.2; if (k.mesh.position.y < g) { k.mesh.position.y = g; k.vy *= -.3; k.vx *= .8; k.vz *= .8 } else { k.a += dt*5; k.mesh.quaternion.setFromAxisAngle(k.ax, k.a).multiply(k.q) } } if (k.t > 14 && Math.hypot(k.o.x-px, k.o.z-pz) > 120) { scene.remove(k.mesh); looseGone.splice(i, 1); const M = new THREE.Matrix4().compose(new THREE.Vector3(k.o.x, k.o.y, k.o.z), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), k.o.rot), new THREE.Vector3().setScalar(k.o.sc)); k.o.me.setMatrixAt(k.o.i, M); k.o.me.instanceMatrix.needsUpdate = true; k.o.gone = false; k.o.solid.off = false } } }
-export function cull(x, z) { const f = G.settings.far || 1; for (const c of W.cells) { const d = Math.hypot(c.x-x, c.z-z), show = d < c.r*(c.r < 2000 ? f : 1)+120, nr = d < c.r0*(c.far ? f : 1); c.near.visible = show && (nr || !c.far); if (c.far) c.far.visible = show && !nr } }
+export function stepLoose(dt, scene, px, pz) { for (let i = looseGone.length-1; i >= 0; i--) { const k = looseGone[i]; k.t += dt; if (k.tall) { k.w = (k.w || .6)+dt*4; k.a = Math.min(Math.PI/2-.04, k.a+k.w*dt); k.mesh.quaternion.setFromAxisAngle(k.ax, k.a).multiply(k.q) } else { k.vy -= 14*dt; k.mesh.position.x += k.vx*dt; k.mesh.position.z += k.vz*dt; k.mesh.position.y += k.vy*dt; const g = heightAt(k.mesh.position.x, k.mesh.position.z)+.2; if (k.mesh.position.y < g) { k.mesh.position.y = g; k.vy *= -.3; k.vx *= .8; k.vz *= .8 } else { k.a += dt*5; k.mesh.quaternion.setFromAxisAngle(k.ax, k.a).multiply(k.q) } } if (k.t > 14 && Math.hypot(k.o.x-px, k.o.z-pz) > 120) { scene.remove(k.mesh); looseGone.splice(i, 1); hide(k.o, false); k.o.gone = false; k.o.solid.off = false } } }

@@ -15,7 +15,9 @@ You are Rudra, back in Shubhpur after three years. Bhau wants the family garage,
 - Carry passengers in the auto for money
 - Find 12 brass kettles hidden around the city
 
-Traffic keeps left, signals work, and the city goes from day to night. Progress is saved in your browser.
+Traffic keeps left, signals work, trees move in the wind, and the city goes from day to night. Progress is saved in your browser.
+
+The first load is about 36 MB, so give it a moment on a slow connection.
 
 ## Controls
 
@@ -47,7 +49,7 @@ python -m http.server 8000
 
 Then open http://localhost:8000
 
-If it feels slow, change Graphics in the settings, or run the FPS test there.
+Graphics is set to automatic and adjusts itself to your machine. If it still feels slow, pick a lower level in the settings, or run the FPS test there to see real numbers.
 
 ## How it is put together
 
@@ -62,8 +64,18 @@ Plain JavaScript modules and [three.js](https://threejs.org), with no build step
 | `src/people.js`, `src/player.js` | Pedestrians, Rudra and the camera |
 | `src/police.js` | Wanted level and chases |
 | `src/missions.js` | Story, taxi fares and collectibles |
-| `src/look.js`, `src/audio.js` | Sky, lights, smoke and sound |
+| `src/shade.js`, `src/look.js` | Surfaces, sun, sky, street lights, smoke |
+| `src/batch.js` | Draws thousands of objects in a few hundred calls |
+| `src/grass.js` | Grass around the player |
+| `src/post.js` | Contact shading, glow, sun rays and colour |
+| `src/hud.js`, `src/citymap.js` | Screen display, speedometer and the street map |
+| `src/audio.js` | Engine, horn, radio and effects |
 
 ## Credits
 
-three.js is under the MIT licence. The Teko and Hind fonts are under the SIL Open Font License. The licence texts are in `licenses`.
+- [three.js](https://threejs.org), MIT licence
+- Surface textures and skies from [Poly Haven](https://polyhaven.com), CC0
+- Trees grown with [ez-tree](https://github.com/dgreenheck/ez-tree) by Daniel Greenheck, including its leaf photos, MIT licence
+- Barlow, Teko and Hind fonts, SIL Open Font License
+
+The licence texts are in `licenses`.

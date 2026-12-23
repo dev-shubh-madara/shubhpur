@@ -17,6 +17,9 @@ Old Vorane is the town you grew up in: brick blocks, the garage, the ring road. 
 - Ten story missions, from a simple lift to a last night on the island
 - Walk into two malls, The Galleria and the City Arcade. 38 shops with real stock on the shelves, shoppers, guards and escalators. Buy clothes, food, armour and gear
 - Go out at night: Voltage, next to the garage, and Nocturne on the island. DJ, light show, bar, a stage act, and a dance floor where you can ask somebody to dance for $500. Tap Space on the beat to dance well
+- Become somebody else. Press L and buy Adrian Cross, Zayn Kord or the Boss. The rich ones walk like they own the street. The Boss costs $10 and lasts until you close the game: a private jet you can fly, five bodyguards, an Ignis, a Falke GT and every gun with 999 rounds
+- Buy a home: a loft in the old town, a villa by the shore, or a penthouse 48 metres above the island
+- Five women live around the city, and each has her own taste. Talk, bring flowers, go to dinner. The first time you ask, one in ten says yes, after that it is six in ten. Love and trust grow, she kisses you only if she wants to as well, and with enough trust and a home there is a wedding at sunset. You choose what she wears
 - Pick pockets. Come up behind somebody, stay out of their sight (it is drawn on the floor), hold E and let go when the thing you want slides into the frame. Lift clean several times in a row and it pays more. Silk, in the arcade shop, buys what you find
 - Seven vehicles to own, from a tiny city car to a V10, plus two you have to steal
 - Wanted level: patrol cars first, armoured trucks with rifle squads at three stars, tanks at four, fighter jets at five
@@ -28,7 +31,7 @@ Old Vorane is the town you grew up in: brick blocks, the garage, the ring road. 
 
 Progress is saved in your browser.
 
-The first load is about 51 MB, and the malls add about 11 MB in the background. The browser keeps the files, so it opens much faster after that.
+The first load is about 53 MB, and the malls, homes and extra characters add about 19 MB in the background. The browser keeps the files, so it opens much faster after that.
 
 ## Controls
 
@@ -44,6 +47,7 @@ The first load is about 51 MB, and the malls add about 11 MB in the background. 
 | E | Enter, leave, talk, use. Hold it behind somebody in a mall to pick a pocket |
 | M | Map, click it to set a route |
 | T | Take passengers in the Tuk |
+| L | Characters, homes and love |
 | G | Call your own vehicle |
 | H / B | Horn / look back |
 | R | Reload, radio in a vehicle |
@@ -52,6 +56,8 @@ The first load is about 51 MB, and the malls add about 11 MB in the background. 
 | Esc | Pause |
 
 Gamepads work too, and touch buttons appear on phones. A laptop or PC is the best way to play.
+
+In the jet: hold W to take off, point the mouse where you want to go, S slows down, Shift is the boost, F jumps out with a glider.
 
 ## Run it on your own machine
 

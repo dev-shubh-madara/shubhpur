@@ -8,3 +8,6 @@ export const WX = { '-430': 18, '-170': 18, 390: 18 }, WY = { '-260': 18, '-20':
 export const X0 = -910, X1 = 850, Y0 = -700, Y1 = 665, RIVER = 42;
 export const riverX = y => 55+18*Math.sin(y/170)*clamp((900-Math.abs(y))/500, 0, 1);
 export const G = { time: 0, hour: 9.5, night: 0, cars: [], peds: [], settings: { shadows: true, scale: 1, crowd: 1 } };
+// Crown Island, south of the river mouth. filled in from the island's own file once it has loaded
+export const ISLE = { ready: false, x: [], y: [], w: [], h: [], V: [], H: [], own: {}, rects: {}, harbour: [], track: [], BX: [-430, 390], BL: 345, X: 842, Y0: -2422, Y1: -1038, wx: x => x === -430 || x === 390 || x === -40 ? 18 : 11, wy: y => y === -1240 || y === -1700 || y === -2230 ? 18 : 11 };
+export const deck = d => d <= 0 || d >= ISLE.BL ? 0 : 15*Math.sin(Math.PI*d/ISLE.BL)**2;

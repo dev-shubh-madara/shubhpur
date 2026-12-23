@@ -1,4 +1,4 @@
-// the back room of Pappu's hardware shop: the wall of guns, the bench, and the lamp above it
+// the back room of Brass & Barrel's hardware shop: the wall of guns, the bench, and the lamp above it
 import { THREE, G, damp, clamp } from './core.js';
 import { GUNS, gunGeo } from './combat.js';
 let S, C, ren, items = {}, sel = 'nagin', env, t = 0; export const ICON = {}, ORDER = ['katta', 'nagin', 'bichhu', 'toofan', 'baagh', 'garud'];

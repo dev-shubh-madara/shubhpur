@@ -1,33 +1,33 @@
-# Raunak
+# Vorane
 
-**Roads Awake Under Neon And Kites**
+**Vice, Outlaws, Riches And Nothing Else**
 
-An open-world driving game set in an Indian city, and it runs in the browser. Nothing to install.
+An open-world game that runs in the browser. Nothing to install.
 
 **Play it here: https://dev-shubh-madara.github.io/shubhpur/**
 
-Raunak is the glow a place has when it is alive. Five parts of this city have lost theirs.
+You are Rudra, back home after three years. Kessler owns half the city and wants the family garage too. Take whatever work comes along, cross the bridge, and take his half instead.
 
-You are Rudra, back home after three years. Bhau wants the family garage, so you take whatever work comes along until you can pay him off, or stop him.
+## Two cities, two bridges
+
+Old Vorane is the town you grew up in: brick blocks, the garage, the ring road. Crown Island is across the water, and it is where the money lives: glass towers, a yacht harbour, a beach, a race track, an airport, a port, a casino and a 300 metre tower with an open roof.
 
 ## What you can do
 
-- Drive six vehicles: a hatchback, a tiny city car, a sports sedan, a supercar, a superbike and an auto
-- Play six story missions, from a simple pickup to a ring road race and a final chase
-- Bring five dark areas back to life. In each one: throw the gang out, win a kite duel, help somebody. Then the lights come back on, street by street
-- Pench on the rooftops: cross his string, pull, and cut his kite before he cuts yours
-- Fairy lights, paper flags, kites, sky lanterns, fireworks and dancing wherever the light has returned
-- Fight with your hands: punches that chain together, kicks, blocking and dodging
-- You start with Kaka's old katta. Buy five more guns, and bullets, from Pappu Hardware near the garage
-- Clear five gang hideouts for cash. They come back after a while
-- Get chased by the police, with up to five eyes of Nazar on you. Use a gun and they bring theirs
-- Repair, repaint, upgrade and buy vehicles in the garage
-- Carry passengers in the auto for money
-- Find 12 brass kettles hidden around the city
+- Ten story missions, from a simple lift to a last night on the island
+- Walk into two malls, The Galleria and the City Arcade. 38 shops with real stock on the shelves, shoppers, guards and escalators. Buy clothes, food, armour and gear
+- Pick pockets. Come up behind somebody, stay out of their sight (it is drawn on the floor), hold E and let go when the thing you want slides into the frame. Lift clean several times in a row and it pays more. Silk, in the arcade shop, buys what you find
+- Seven vehicles to own, from a tiny city car to a V10, plus two you have to steal
+- Wanted level: patrol cars first, armoured trucks with rifle squads at three stars, tanks at four, fighter jets at five
+- Crashes that leave marks: metal bends where it was hit, glass cracks and falls out, wheels and panels come off, cars roll over, burn and explode
+- Take the lift up The Needle and glide off the roof, ride the Crown Wheel, set a lap time, hit the stunt ramps, play the slots
+- Fight with your hands, or buy guns at Brass & Barrel near the garage
+- Clear five gang hideouts for cash, carry passengers in a Tuk, find 12 brass kettles
+- Rain showers, wet streets with real reflections, day and night
 
-Traffic keeps left, signals work, trees move in the wind, and the city goes from day to night. Progress is saved in your browser.
+Progress is saved in your browser.
 
-The first load is about 34 MB, so give it a moment on a slow connection. The browser keeps the files, and it opens much faster after that.
+The first load is about 47 MB, and the malls add about 11 MB in the background. The browser keeps the files, so it opens much faster after that.
 
 ## Controls
 
@@ -40,9 +40,9 @@ The first load is about 34 MB, so give it a moment on a slow connection. The bro
 | Tab | Hold for the weapon wheel, 1 to 7 also work |
 | Shift | Sprint |
 | Space | Jump, dodge in a fight, handbrake in a vehicle |
-| E | Enter, leave, talk |
+| E | Enter, leave, talk, use. Hold it behind somebody in a mall to pick a pocket |
 | M | Map, click it to set a route |
-| T | Take passengers in the auto |
+| T | Take passengers in the Tuk |
 | G | Call your own vehicle |
 | H / B | Horn / look back |
 | R | Reload, radio in a vehicle |
@@ -66,38 +66,38 @@ Graphics is set to automatic and adjusts itself to your machine. If it still fee
 
 ## How it is put together
 
-Plain JavaScript modules and [three.js](https://threejs.org), with no build step. The city, vehicles and guns were modelled in Blender. The people are MakeHuman bodies moved by real motion recordings. Everything is packed into the `data` folder.
+Plain JavaScript modules and [three.js](https://threejs.org), with no build step. The cities, malls, vehicles and guns were modelled in Blender, and the light inside the malls was baked there too. The people are MakeHuman bodies moved by real motion recordings. Everything is packed into the `data` folder.
 
 | File | What it does |
 | --- | --- |
-| `src/world.js` | Loads and draws the city, ground height, walls |
+| `src/world.js` | Loads and draws both cities, ground height, floors and walls |
 | `src/roads.js` | Road network, lanes and GPS routes |
-| `src/vehicle.js` | Driving, damage and car collisions |
+| `src/vehicle.js`, `src/wreck.js` | Driving, collisions, dents, loose parts and rollovers |
 | `src/traffic.js` | Traffic and parked cars |
 | `src/people.js`, `src/player.js` | Pedestrians, Rudra and the camera |
 | `src/rig.js` | Skeletons: walking, blending, falling, getting up |
 | `src/combat.js` | Punches, bullets and how enemies fight |
 | `src/arms.js`, `src/armoury.js` | Weapon wheel, crosshair and the gun shop |
+| `src/mall.js` | The two malls: shoppers, guards, shops and pickpocketing |
+| `src/fun.js` | The Needle, the glider, the wheel, the race track, stunts and slots |
+| `src/police.js`, `src/heavy.js` | Wanted level, tanks, jets and explosions |
 | `src/gangs.js` | Gang hideouts |
-| `src/areas.js` | The five dark areas, thieves and the lights coming back |
-| `src/pench.js` | Kite duels |
-| `src/festival.js` | Lights, flags, kites, lanterns and fireworks |
-| `src/police.js` | Wanted level and chases |
 | `src/missions.js` | Story, taxi fares and collectibles |
-| `src/shade.js`, `src/look.js` | Surfaces, sun, sky, street lights, smoke |
+| `src/shade.js`, `src/look.js` | Surfaces, sun, sky, rain, street lights, smoke and fire |
 | `src/batch.js` | Draws thousands of objects in a few hundred calls |
 | `src/grass.js` | Grass around the player |
-| `src/post.js` | Contact shading, glow, sun rays and colour |
+| `src/post.js` | Reflections, contact shading, glow, sun rays, motion blur and colour |
 | `src/hud.js`, `src/citymap.js` | Screen display, speedometer and the street map |
 | `src/audio.js` | Engine, horn, radio and effects |
 
 ## Credits
 
 - [three.js](https://threejs.org), MIT licence
-- Surface textures and skies from [Poly Haven](https://polyhaven.com), CC0
+- Surface textures, skies, furniture and plants from [Poly Haven](https://polyhaven.com), CC0
+- Aircraft shapes from the free-game-assets aircraft pack, CC0
 - Trees grown with [ez-tree](https://github.com/dgreenheck/ez-tree) by Daniel Greenheck, including its leaf photos, MIT licence
 - Bodies, clothes and skins from [MakeHuman](http://www.makehumancommunity.org), CC0
 - The motion data used in this project was obtained from [mocap.cs.cmu.edu](http://mocap.cs.cmu.edu). The database was created with funding from NSF EIA-0196217
-- Yatra One (the logo), Barlow, Teko and Hind fonts, SIL Open Font License
+- Syncopate (the logo), Barlow and Teko fonts, SIL Open Font License. The shop signs also use Bodoni Moda, Cinzel, Jost, Italiana, Monoton, Oswald, Playfair Display, Unica One and Michroma, same licence
 
 The licence texts are in `licenses`.

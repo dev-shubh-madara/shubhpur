@@ -1,5 +1,5 @@
 // the road graph: used by traffic, the police and the GPS
-import { XW, XE, YS, WX, WY, wx, wy, X0, X1, Y0, Y1, clamp, dist } from './core.js';
+import { XW, XE, YS, WX, WY, wx, wy, X0, X1, Y0, Y1, clamp, dist, ISLE } from './core.js';
 import { W } from './world.js';
 export const nodes = [], edges = []; const ix = new Map();
 const node = (x, z, half, o = {}) => { const k = Math.round(x)+','+Math.round(z); if (ix.has(k)) return ix.get(k); nodes.push({ id: nodes.length, x, z, half, adj: [], ...o }); ix.set(k, nodes.length-1); return nodes.length-1 };
@@ -13,6 +13,7 @@ export function buildRoads(hill) {
   const hx = hill[0][0]; J.push([sx+2*q+sy+(X1-R-hx), hx, Y1, null, null, 9]); J.sort((a, b) => a[0]-b[0]); J.forEach(j => { j.n = node(j[1], -j[2], [10, 10]); if (j[3] !== null) edge(node(j[3], -j[4]), j.n, 18) });
   J.forEach((j, i) => { const k = J[(i+1)%J.length], s0 = j[0], s1 = k[0]+(i === J.length-1 ? P : 0), pts = [at(s0)]; for (let s = s0+12; s < s1-6; s += 12) pts.push(at(s)); pts.push(at(s1)); edge(j.n, k.n, 20, pts, { ring: true }) });
   const top = hill[hill.length-1], T = node(top[0], -top[1], [6, 6], { end: true }), hj = J.find(j => j[3] === null).n; edge(hj, T, 9, [[hx, -Y1], ...hill.map(p => [p[0], -p[1]])], { hill: true });
+  { const I = ISLE, N = (x, y) => node(x, -y, [I.wx(x)/2, I.wy(y)/2], { sig: false, isle: true }); for (const [x0, y0, x1, y1, w] of I.edges) edge(N(x0, y0), N(x1, y1), w); for (const b of I.BX) { const pts = []; for (let k = 0; k <= 18; k++) pts.push([b, 700+k*20]); edge(node(b, 700), N(b, -1060), 18, pts, { bridge: true, sea: true }) } }
   for (const o of W.loose) if (o.n === 'signal') { const n = nodes.find(n => Math.abs(n.x-o.x) < 14 && Math.abs(n.z-o.z) < 14); if (n) n.sig = true }
 }
 export const other = (e, n) => e.a === n ? e.b : e.a;

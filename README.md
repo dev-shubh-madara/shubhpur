@@ -11,7 +11,7 @@ You are Rudra, back in Shubhpur after three years. Bhau wants the family garage,
 - Drive six vehicles: a hatchback, a tiny city car, a sports sedan, a supercar, a superbike and an auto
 - Play six story missions, from a simple pickup to a ring road race and a final chase
 - Fight with your hands: punches that chain together, kicks, blocking and dodging
-- Buy six guns and their bullets from Pappu Hardware, near the garage
+- You start with Kaka's old katta. Buy five more guns, and bullets, from Pappu Hardware near the garage
 - Clear five gang hideouts for cash. They come back after a while
 - Get chased by the police, with up to five stars. Use a gun and they bring theirs
 - Repair, repaint, upgrade and buy vehicles in the garage

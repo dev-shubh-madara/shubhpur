@@ -1,6 +1,6 @@
 // how every surface in the city reacts to light
 import { THREE } from './core.js';
-export const U = { night: { value: 0 }, wet: { value: 0 }, box: { value: [new THREE.Vector4(9e9, 0, 9e9, 0), new THREE.Vector4(9e9, 0, 9e9, 0)] }, day: { value: new THREE.Color() }, inn: { value: 1 }, ref: { value: null }, refK: { value: 0 }, time: { value: 0 }, sig: { value: 0 }, tC: { value: null }, tN: { value: null }, tB: { value: null }, tP: { value: null }, tPN: { value: null }, tL: { value: null }, tH: { value: null }, tLm: { value: null }, lmK: { value: new THREE.Vector4() }, uM: { value: [] }, uT: { value: [] }, wind: { value: new THREE.Vector3(.8, .5, 1) }, eye: { value: new THREE.Vector3() } };
+export const U = { night: { value: 0 }, wet: { value: 0 }, box: { value: Array.from({ length: 4 }, () => new THREE.Vector4(9e9, 0, 9e9, 0)) }, cb: { value: [new THREE.Vector4(9e9, 0, 9e9, 0), new THREE.Vector4(9e9, 0, 9e9, 0)] }, cp: { value: Array.from({ length: 8 }, () => new THREE.Vector4()) }, cd: { value: Array.from({ length: 8 }, () => new THREE.Vector4(0, -1, 0, 0)) }, cc: { value: Array.from({ length: 8 }, () => new THREE.Color()) }, cq: { value: new THREE.Vector4() }, ct: { value: 0 }, ca: { value: new THREE.Color() }, cs: { value: 1 }, day: { value: new THREE.Color() }, inn: { value: 1 }, ref: { value: null }, refK: { value: 0 }, time: { value: 0 }, sig: { value: 0 }, tC: { value: null }, tN: { value: null }, tB: { value: null }, tP: { value: null }, tPN: { value: null }, tL: { value: null }, tH: { value: null }, tLm: { value: null }, lmK: { value: new THREE.Vector4() }, uM: { value: [] }, uT: { value: [] }, wind: { value: new THREE.Vector3(.8, .5, 1) }, eye: { value: new THREE.Vector3() } };
 // scanned material, size in metres, bump, roughness, then a tint and how much of the original colour to keep
 const K = { 1: [0, 3.2, .9, 1], 2: [1, 1.6, 1.3, 1], 3: [2, 2.6, 1.2, 1, [1.35, 1.12, 1.0], .85], 4: [3, 4.2, .8, 1, [1.12, 1.1, 1.05], .8], 9: [5, 3.4, 1.2, 1, [.62, .80, .42], .75], 10: [0, 3.2, .9, 1], 11: [6, 2.0, .6, 1.1], 12: [5, 2, 1, 1, [.5, .8, .36], .8], 13: [26, 2, 1, 1], 14: [4, 2.6, 1.0, 1, [1.02, .98, .92], .85], 15: [0, 3.2, .9, 1], 16: [0, 3.2, .9, 1], 17: [7, 5, 1.4, 1], 18: [27, 3.2, 1.1, 1], 19: [8, 4.5, 1.0, 1, [1.12, 1.05, .94], 1], 20: [14, 1.9, 1, .9, [1.05, 1.05, 1.02], 1], 21: [16, 1.9, 1, .9, [1.5, 1.7, 2.1], 1], 22: [15, 1.9, 1, .9, [1.0, .80, .66], .8], 23: [9, 4.2, 1.1, 1, [.86, .82, .80], 1], 24: [10, 3.2, 1, 1, [1.75, 1.42, 1.0], .4], 25: [13, 2.6, 1, .8, [1.25, 1.27, 1.3], 1], 26: [11, 2.6, 1, .9, [.34, .52, .74], .3], 27: [12, 2.6, 1, 1, [1.6, 1.5, 1.4], 1],
   28: [17, 4.6, 1, 1, [1.78, 1.64, 1.30], .7], 29: [18, 4.6, 1, 1, [1.60, 1.38, 1.18], .8], 30: [19, 4.6, 1, 1, [1.16, 1.18, 1.16], .9], 31: [20, 4.4, 1, 1, [1.52, 1.42, 1.16], .7], 32: [21, 4.4, 1, 1, [1.62, 1.42, 1.38], .6], 33: [22, 4.6, 1, 1, [1.52, 1.78, 1.42], .55], 34: [23, 4.6, 1, 1, [1.30, 1.28, 1.20], .9], 35: [24, 4.4, 1, 1, [1.20, 1.42, 1.68], .55], 36: [21, 4.4, 1, 1, [1.50, 1.10, .96], .6], 37: [25, 4.6, 1, 1, [1.62, 1.50, 1.64], .55], 38: [0, 3.2, .9, 1],
@@ -37,7 +37,12 @@ const HEAD = LAMP+`
 precision highp sampler2DArray; uniform float uN0, uTime, uSig; float gRa = 1.;
 #define uNight (uN0*gRa)
  uniform sampler2DArray tC, tN, tB;
-uniform vec3 uDay; uniform float uInn, uWet; uniform vec4 uBox[2];
+uniform vec3 uDay; uniform float uInn, uWet; uniform vec4 uBox[4];
+#if defined( CLUB ) || defined( PERSON )
+uniform vec4 uCb[2], uCp[8], uCd[8], uCq; uniform vec3 uCc[8], uCa; uniform float uCt, uCs;
+vec3 clubLight(vec3 p, vec3 n){ vec3 s = vec3(0.); for (int i = 0; i < 8; i++) { vec3 L = uCp[i].xyz-p; float d = length(L); L /= d; float c = dot(-L, uCd[i].xyz), k = smoothstep(uCp[i].w, uCp[i].w+.016, c)*.85+smoothstep(uCp[i].w-.12, 1., c)*.15; s += uCc[i]*(uCd[i].w*k*(.18+.82*max(dot(n, L), 0.))/(1.+d*d*.16)); }
+vec3 m = p-uCq.xyz; float d = length(m); m /= d; float a = atan(m.z, m.x)+uCt, e = asin(clamp(m.y, -1., 1.)); float r = floor(e*8.6), w = floor(max(3., 54.*cos((r+.5)/8.6))), x = a*w/6.2832; vec2 f = vec2(fract(x), fract(e*8.6))-.5; float h = hh21(vec2(mod(floor(x), w), r)); s += (h > .5 ? uCc[0] : uCc[2])*step(.35, h)*smoothstep(.24, .12, length(f*vec2(1., 1.)))*uCq.w*max(dot(n, -m), 0.)*1.5; return s; }
+#endif
 #ifdef INDOOR
 varying vec4 vL;
 #endif
@@ -77,7 +82,7 @@ const SURF = `
 
 float up_ = 0.; gKind = floor(vX.w+.5); gBase = pow(vC.rgb, vec3(2.2)); gRough = clamp(vX.y/255., .06, 1.); gMetal = vX.z/255.; gAO = 1.; gGlass = 0.; gEm = vec3(0.); float ly = floor(vX.x+.5); vec3 wn = normalize(vWn); gN = wn; vec3 V = normalize(vWp-cameraPosition); float dist = length(vWp-cameraPosition); vec2 gx = dFdx(vT), gy = dFdy(vT); vec3 px = dFdx(vWp), py = dFdy(vWp);
 #ifdef CUT
-if (vWp.y > .1 && vWp.y < .19) for (int i = 0; i < 2; i++) { vec4 b = uBox[i]; if (vWp.x > b.x+.2 && vWp.x < b.z-.2 && vWp.z > b.y+.2 && vWp.z < b.w-.2) discard; }
+if (vWp.y > .1 && vWp.y < .19) for (int i = 0; i < 4; i++) { vec4 b = uBox[i]; if (vWp.x > b.x+.2 && vWp.x < b.z-.2 && vWp.z > b.y+.2 && vWp.z < b.w-.2) discard; }
 #endif
 #ifdef NEARFADE
 { if (dist < 2.4 && vWp.y > .5) { float dz = fract(52.9829189*fract(dot(floor(gl_FragCoord.xy), vec2(.06711056, .00583715)))); if (dist < 1.2+dz*1.2) discard; } }
@@ -145,7 +150,11 @@ if (vTint.a < -.5) discard;
 #endif`;
 const EMIS = `
 #ifdef INDOOR
+#ifdef CLUB
+{ vec3 li = vL.rgb*vL.rgb*6.; totalEmissiveRadiance += diffuseColor.rgb*(1.-gMetal*.5)*(li*uCs+vL.a*(uCa*1.5+clubLight(vWp, normalize(gN))))*1.25; if (gKind == 9.) totalEmissiveRadiance += gBase*1.5*uCs; if (gKind == 4.) totalEmissiveRadiance += gBase*2.4; }
+#else
 { vec3 li = vL.rgb*vL.rgb*6.; float dy = vL.a*vL.a*6.; totalEmissiveRadiance += diffuseColor.rgb*(1.-gMetal*.6)*(li*vec3(.98, 1.06, 1.16)*uInn+dy*uDay)*1.5; if (gKind == 9.) totalEmissiveRadiance += gBase*2.2*uInn; if (gKind == 4.) totalEmissiveRadiance += gBase*2.4; }
+#endif
 #endif
 totalEmissiveRadiance += gEm;
 #ifndef INDOOR
@@ -163,8 +172,8 @@ else if (gKind == 4.) totalEmissiveRadiance += gBase*(.30+uNight*3.6);
 #endif
 else if (gKind >= 5. && gKind <= 7.) { float ph = mod(uSig+(vSeed.z > .5 ? 0. : 14.), 28.); float st = ph < 11.5 ? 7. : ph < 14. ? 6. : 5.; vec3 c = gKind == 5. ? vec3(1., .05, .02) : gKind == 6. ? vec3(1., .42, .02) : vec3(.03, 1., .22); totalEmissiveRadiance += c*(st == gKind ? 4.2 : .02); }`;
 export function material(o = {}) {
-  const m = new THREE.MeshStandardMaterial({ roughness: 1, metalness: 1, transparent: !!o.glass, depthWrite: !o.glass, side: o.double ? THREE.DoubleSide : THREE.FrontSide }), D = {}; for (const k of ['car', 'glass', 'wall', 'hill', 'person', 'nearfade', 'held', 'indoor', 'dent', 'clear', 'cut']) if (o[k]) D[k.toUpperCase()] = 1; m.defines = { ...m.defines, ...D, STANDARD: '' }; m.customProgramCacheKey = () => 'city'+Object.keys(D).join();
-  m.onBeforeCompile = s => { Object.assign(s.uniforms, { uN0: U.night, uTime: U.time, uDay: U.day, uInn: U.inn, uWet: U.wet, uBox: U.box, uSig: U.sig, tC: U.tC, tN: U.tN, tB: U.tB, tP: U.tP, tPN: U.tPN, tH: U.tH, uM: U.uM, uT: U.uT, tLm: U.tLm, lmK: U.lmK });
+  const m = new THREE.MeshStandardMaterial({ roughness: 1, metalness: 1, transparent: !!o.glass, depthWrite: !o.glass, side: o.double ? THREE.DoubleSide : THREE.FrontSide }), D = {}; for (const k of ['car', 'glass', 'wall', 'hill', 'person', 'nearfade', 'held', 'indoor', 'dent', 'clear', 'cut', 'club']) if (o[k]) D[k.toUpperCase()] = 1; m.defines = { ...m.defines, ...D, STANDARD: '' }; m.customProgramCacheKey = () => 'city'+Object.keys(D).join();
+  m.onBeforeCompile = s => { Object.assign(s.uniforms, { uN0: U.night, uTime: U.time, uDay: U.day, uInn: U.inn, uWet: U.wet, uBox: U.box, uCb: U.cb, uCp: U.cp, uCd: U.cd, uCc: U.cc, uCq: U.cq, uCa: U.ca, uCt: U.ct, uCs: U.cs, uSig: U.sig, tC: U.tC, tN: U.tN, tB: U.tB, tP: U.tP, tPN: U.tPN, tH: U.tH, uM: U.uM, uT: U.uT, tLm: U.tLm, lmK: U.lmK });
     s.vertexShader = s.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
 #ifdef DENT
 vDm = 0.; vLp = position; bend(iD0, position, transformed, vDm); bend(iD1, position, transformed, vDm); bend(iD2, position, transformed, vDm); bend(iD3, position, transformed, vDm);
@@ -222,6 +231,9 @@ reflectedLight.directDiffuse *= 0.; reflectedLight.directSpecular *= .04; reflec
 #endif
 #if defined( PERSON ) || defined( HELD )
 for (int i = 0; i < 2; i++) { vec4 b = uBox[i]; if (vWp.x > b.x && vWp.x < b.z && vWp.z > b.y && vWp.z < b.w && vWp.y < 13.) { vec3 nn = normalize(vWn), li = (vec3(1.05, .97, .86)*uInn*1.02+uDay*.10)*(.62+.38*nn.y+.10*sin(vWp.x*.7)); reflectedLight.directDiffuse = diffuseColor.rgb*li; reflectedLight.directSpecular *= .05; reflectedLight.indirectDiffuse *= 0.; reflectedLight.indirectSpecular *= .7*uInn; } }
+#endif
+#ifdef PERSON
+for (int i = 0; i < 2; i++) { vec4 b = uCb[i]; if (vWp.x > b.x && vWp.x < b.z && vWp.z > b.y && vWp.z < b.w && vWp.y < 6.5) { vec3 nn = normalize(vWn)*(gl_FrontFacing ? 1. : -1.), q = vWp-vec3((b.x+b.z)*.5, 0., (b.y+b.w)*.5); vec3 li = uCa*(1.3+.5*nn.y)+vec3(1., .50, .20)*.55*smoothstep(5.5, 10., q.x)*(.6+.4*nn.x)+vec3(1., .30, .48)*.30*smoothstep(-5.5, -10., q.x)+(uCc[0]*.5+uCc[2]*.5)*.10*max(-nn.y, 0.)+clubLight(vWp, nn)*1.15; vec3 vv = normalize(cameraPosition-vWp); li += uCc[4]*pow(1.-max(dot(nn, vv), 0.), 3.)*.55; reflectedLight.directDiffuse = diffuseColor.rgb*li; vec3 hh = vec3(0.); for (int j = 0; j < 8; j += 2) { vec3 L = normalize(uCp[j].xyz-vWp); hh += uCc[j]*pow(max(dot(nn, normalize(L+vv)), 0.), mix(90., 12., gRough))*(1.-gRough)*uCd[j].w*.028; } reflectedLight.directSpecular = hh; reflectedLight.indirectDiffuse *= 0.; reflectedLight.indirectSpecular *= .12; } }
 #endif
 reflectedLight.indirectDiffuse *= gAO; reflectedLight.indirectSpecular *= gAO*mix(1., .35+.65*sunLit, step(.2, material.roughness));`) }; return m }
 // ---------------------------------------------------------------- leaves and grass in the wind

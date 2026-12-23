@@ -10,7 +10,7 @@ export const SIGN = ['Élara', 'Cassius', 'Aurel', 'Sable', 'Orvieto', 'Noir & F
 export const MALLS = { gal: { name: 'The Galleria', f: 'gal' }, arc: { name: 'City Arcade', f: 'arc', x: -103.25, z: 184.25 } }; let inMat, inGlass, crowd = [], guards = [], cur = null, wedge = [], ready = false; const Y0 = .19;
 // ---------------------------------------------------------------- unpacking
 let HF = null; const half = () => { if (HF) return HF; HF = new Float32Array(65536); for (let i = 0; i < 65536; i++) { const s = i&32768 ? -1 : 1, e = i>>10&31, f = i&1023; HF[i] = s*(e ? 2**(e-15)*(1+f/1024) : f*2**-24) } return HF };
-function unpackModel(b, m) {
+export function unpackModel(b, m) {
   const V = m.v, T = m.t*3, u8 = new Uint8Array(b), pos = new Float32Array(V*3), n = new Int8Array(V*4), c = new Uint8Array(V*4).fill(255), x = new Uint8Array(V*4), l = new Uint8Array(V*4), uv = new Float32Array(V*2), H = half(), ix = m.w === 4 ? new Uint32Array(T) : new Uint16Array(T);
   for (let a = 0; a < 3; a++) { const lo = m.p+a*2*V, hi = lo+V; let s = 0; for (let i = 0; i < V; i++) { const z = u8[lo+i]|u8[hi+i]<<8, d = (z>>>1)^-(z&1); s = (s+d)<<16>>16; pos[i*3+a] = s*m.us/1000+m.o[a] } const pn = m.n+a*V, pc = m.c+a*V; for (let i = 0; i < V; i++) { n[i*4+a] = u8[pn+i]<<24>>24; c[i*4+a] = u8[pc+i] } } for (let a = 0; a < 2; a++) { const lo = m.u+a*2*V, hi = lo+V; for (let i = 0; i < V; i++) uv[i*2+a] = H[u8[lo+i]|u8[hi+i]<<8] } for (let a = 0; a < 4; a++) { const px = m.x+a*V, pl = m.l+a*V; for (let i = 0; i < V; i++) { x[i*4+a] = u8[px+i]; l[i*4+a] = u8[pl+i] } }
   let hw = 0; for (let i = 0, p = m.i; i < T; i++, p++) { const k = u8[p]|u8[p+T]<<8|u8[p+2*T]<<16, v = hw-k; ix[i] = v; if (v >= hw) hw = v+1 }

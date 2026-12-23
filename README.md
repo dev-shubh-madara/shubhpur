@@ -16,6 +16,7 @@ Old Vorane is the town you grew up in: brick blocks, the garage, the ring road. 
 
 - Ten story missions, from a simple lift to a last night on the island
 - Walk into two malls, The Galleria and the City Arcade. 38 shops with real stock on the shelves, shoppers, guards and escalators. Buy clothes, food, armour and gear
+- Go out at night: Voltage, next to the garage, and Nocturne on the island. DJ, light show, bar, a stage act, and a dance floor where you can ask somebody to dance for $500. Tap Space on the beat to dance well
 - Pick pockets. Come up behind somebody, stay out of their sight (it is drawn on the floor), hold E and let go when the thing you want slides into the frame. Lift clean several times in a row and it pays more. Silk, in the arcade shop, buys what you find
 - Seven vehicles to own, from a tiny city car to a V10, plus two you have to steal
 - Wanted level: patrol cars first, armoured trucks with rifle squads at three stars, tanks at four, fighter jets at five
@@ -27,7 +28,7 @@ Old Vorane is the town you grew up in: brick blocks, the garage, the ring road. 
 
 Progress is saved in your browser.
 
-The first load is about 47 MB, and the malls add about 11 MB in the background. The browser keeps the files, so it opens much faster after that.
+The first load is about 51 MB, and the malls add about 11 MB in the background. The browser keeps the files, so it opens much faster after that.
 
 ## Controls
 

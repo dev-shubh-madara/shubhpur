@@ -8,7 +8,7 @@ export const SPEC = {
   agni: { name: 'Agni', note: 'Supercar', price: 240000, acc: 13.5, top: 84, grip: 15.5, wb: 2.66, mass: 1.45, steer: .56, color: 0xd8480a, seat: [-.38, 0, 0], colors: [0xd63c06, 0xe0b400, 0x0d5f2e, 0x15181b] },
   'tez-auto': { name: 'Tez Auto', note: 'Three wheels, earns fares', price: 9000, acc: 4.0, top: 24, grip: 8.2, wb: 1.86, mass: .5, steer: .72, color: 0x0f7a3a, seat: [0, 0, .28], colors: [0x0f6b34, 0x0f6b34, 0x14181a] },
   'bijli-r': { name: 'Bijli R', note: 'Superbike', price: 60000, acc: 12.5, top: 76, grip: 12.0, wb: 1.44, mass: .3, steer: .52, color: 0x0c8f3c, seat: [0, 0, -.2], bike: true, colors: [0x0b8a37, 0x15181a, 0xb0151b, 0x12449a] },
-  police: { name: 'Police Sathi', note: 'Shubhpur Police', price: 0, acc: 7.6, top: 54, grip: 11.8, wb: 2.44, mass: 1.3, steer: .62, color: 0, seat: [-.36, 0, -.05], colors: [0] }
+  police: { name: 'Police Sathi', note: 'Raunak Police', price: 0, acc: 7.6, top: 54, grip: 11.8, wb: 2.44, mass: 1.3, steer: .62, color: 0, seat: [-.36, 0, -.05], colors: [0] }
 };
 let CJ, PARTS = {}; const CAP = { hd: 12, mid: 40, far: 90 }, LOD = ['hd', 'mid', 'far'], tmp = new THREE.Matrix4(), base = new THREE.Matrix4(), q = new THREE.Quaternion(), qe = new THREE.Euler(0, 0, 0, 'YXZ'), v = new THREE.Vector3(), one = new THREE.Vector3(1, 1, 1), sv = new THREE.Vector3(), col = new THREE.Color();
 export let carMat, glassMat;

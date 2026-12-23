@@ -1,19 +1,26 @@
-# Shubhpur
+# Raunak
+
+**Roads Awake Under Neon And Kites**
 
 An open-world driving game set in an Indian city, and it runs in the browser. Nothing to install.
 
 **Play it here: https://dev-shubh-madara.github.io/shubhpur/**
 
-You are Rudra, back in Shubhpur after three years. Bhau wants the family garage, so you take whatever work comes along until you can pay him off, or stop him.
+Raunak is the glow a place has when it is alive. Five parts of this city have lost theirs.
+
+You are Rudra, back home after three years. Bhau wants the family garage, so you take whatever work comes along until you can pay him off, or stop him.
 
 ## What you can do
 
 - Drive six vehicles: a hatchback, a tiny city car, a sports sedan, a supercar, a superbike and an auto
 - Play six story missions, from a simple pickup to a ring road race and a final chase
+- Bring five dark areas back to life. In each one: throw the gang out, win a kite duel, help somebody. Then the lights come back on, street by street
+- Pench on the rooftops: cross his string, pull, and cut his kite before he cuts yours
+- Fairy lights, paper flags, kites, sky lanterns, fireworks and dancing wherever the light has returned
 - Fight with your hands: punches that chain together, kicks, blocking and dodging
 - You start with Kaka's old katta. Buy five more guns, and bullets, from Pappu Hardware near the garage
 - Clear five gang hideouts for cash. They come back after a while
-- Get chased by the police, with up to five stars. Use a gun and they bring theirs
+- Get chased by the police, with up to five eyes of Nazar on you. Use a gun and they bring theirs
 - Repair, repaint, upgrade and buy vehicles in the garage
 - Carry passengers in the auto for money
 - Find 12 brass kettles hidden around the city
@@ -72,6 +79,9 @@ Plain JavaScript modules and [three.js](https://threejs.org), with no build step
 | `src/combat.js` | Punches, bullets and how enemies fight |
 | `src/arms.js`, `src/armoury.js` | Weapon wheel, crosshair and the gun shop |
 | `src/gangs.js` | Gang hideouts |
+| `src/areas.js` | The five dark areas, thieves and the lights coming back |
+| `src/pench.js` | Kite duels |
+| `src/festival.js` | Lights, flags, kites, lanterns and fireworks |
 | `src/police.js` | Wanted level and chases |
 | `src/missions.js` | Story, taxi fares and collectibles |
 | `src/shade.js`, `src/look.js` | Surfaces, sun, sky, street lights, smoke |
@@ -88,6 +98,6 @@ Plain JavaScript modules and [three.js](https://threejs.org), with no build step
 - Trees grown with [ez-tree](https://github.com/dgreenheck/ez-tree) by Daniel Greenheck, including its leaf photos, MIT licence
 - Bodies, clothes and skins from [MakeHuman](http://www.makehumancommunity.org), CC0
 - The motion data used in this project was obtained from [mocap.cs.cmu.edu](http://mocap.cs.cmu.edu). The database was created with funding from NSF EIA-0196217
-- Barlow, Teko and Hind fonts, SIL Open Font License
+- Yatra One (the logo), Barlow, Teko and Hind fonts, SIL Open Font License
 
 The licence texts are in `licenses`.

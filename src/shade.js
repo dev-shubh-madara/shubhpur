@@ -1,6 +1,6 @@
 // how every surface in the city reacts to light
 import { THREE } from './core.js';
-export const U = { night: { value: 0 }, time: { value: 0 }, sig: { value: 0 }, tC: { value: null }, tN: { value: null }, tB: { value: null }, tP: { value: null }, tPN: { value: null }, tL: { value: null }, tH: { value: null }, tLm: { value: null }, lmK: { value: new THREE.Vector4() }, uM: { value: [] }, uT: { value: [] }, wind: { value: new THREE.Vector3(.8, .5, 1) }, eye: { value: new THREE.Vector3() } };
+export const U = { night: { value: 0 }, uA: { value: Array.from({ length: 5 }, () => new THREE.Vector4(0, 0, 0, 1)) }, uWv: { value: new THREE.Vector4() }, time: { value: 0 }, sig: { value: 0 }, tC: { value: null }, tN: { value: null }, tB: { value: null }, tP: { value: null }, tPN: { value: null }, tL: { value: null }, tH: { value: null }, tLm: { value: null }, lmK: { value: new THREE.Vector4() }, uM: { value: [] }, uT: { value: [] }, wind: { value: new THREE.Vector3(.8, .5, 1) }, eye: { value: new THREE.Vector3() } };
 // scanned material, size in metres, bump, roughness, then a tint and how much of the original colour to keep
 const K = { 1: [0, 3.2, .9, 1], 2: [1, 1.6, 1.3, 1], 3: [2, 2.6, 1.2, 1, [1.35, 1.12, 1.0], .85], 4: [3, 4.2, .8, 1, [1.12, 1.1, 1.05], .8], 9: [5, 3.4, 1.2, 1, [.62, .80, .42], .75], 10: [0, 3.2, .9, 1], 11: [6, 2.0, .6, 1.1], 12: [5, 2, 1, 1, [.5, .8, .36], .8], 13: [26, 2, 1, 1], 14: [4, 2.6, 1.0, 1, [1.02, .98, .92], .85], 15: [0, 3.2, .9, 1], 16: [0, 3.2, .9, 1], 17: [7, 5, 1.4, 1], 18: [27, 3.2, 1.1, 1], 19: [8, 4.5, 1.0, 1, [1.12, 1.05, .94], 1], 20: [14, 1.9, 1, .9, [1.05, 1.05, 1.02], 1], 21: [16, 1.9, 1, .9, [1.5, 1.7, 2.1], 1], 22: [15, 1.9, 1, .9, [1.0, .80, .66], .8], 23: [9, 4.2, 1.1, 1, [.86, .82, .80], 1], 24: [10, 3.2, 1, 1, [1.75, 1.42, 1.0], .4], 25: [13, 2.6, 1, .8, [1.25, 1.27, 1.3], 1], 26: [11, 2.6, 1, .9, [.34, .52, .74], .3], 27: [12, 2.6, 1, 1, [1.6, 1.5, 1.4], 1],
   28: [17, 4.6, 1, 1, [1.78, 1.64, 1.30], .7], 29: [18, 4.6, 1, 1, [1.60, 1.38, 1.18], .8], 30: [19, 4.6, 1, 1, [1.16, 1.18, 1.16], .9], 31: [20, 4.4, 1, 1, [1.52, 1.42, 1.16], .7], 32: [21, 4.4, 1, 1, [1.62, 1.42, 1.38], .6], 33: [22, 4.6, 1, 1, [1.52, 1.78, 1.42], .55], 34: [23, 4.6, 1, 1, [1.30, 1.28, 1.20], .9], 35: [24, 4.4, 1, 1, [1.20, 1.42, 1.68], .55], 36: [21, 4.4, 1, 1, [1.50, 1.10, .96], .6], 37: [25, 4.6, 1, 1, [1.62, 1.50, 1.64], .55], 38: [0, 3.2, .9, 1] };
@@ -31,9 +31,14 @@ float s = max(0., dot(normalize(-vViewPosition), directionalLights[0].direction)
 gl_FragColor.rgb = mix(gl_FragColor.rgb, fc, min(f, fogFar)); }
 #endif`;
 // ---------------------------------------------------------------- the city surface
-export const LAMP = `uniform sampler2D tLm; uniform vec4 lmK; vec3 lampAt(vec3 p, vec3 n){ float l = texture2D(tLm, p.xz*lmK.xy+lmK.zw).r*1.7; return vec3(1.0, .64, .30)*l*l*1.0*exp(-max(p.y-1., 0.)*.10)*(.50+.50*max(n.y, 0.))*3.2; }`;
+// five parts of the city have lost their light. xy: centre, z: radius, w: how far the light has come back (0 to 1)
+const RAUN = `uniform vec4 uA[5]; uniform vec4 uWv; float raun(vec2 p){ float k = 1.; for (int i = 0; i < 5; i++) { vec4 a = uA[i]; float d = distance(p, a.xy), q = a.w*a.z*1.16; k *= 1.-(1.-smoothstep(a.z*.84, a.z, d))*smoothstep(q-9., q, d)*.90; } return k; }
+`;
+export const LAMP = RAUN+`uniform sampler2D tLm; uniform vec4 lmK; vec3 lampAt(vec3 p, vec3 n){ float l = texture2D(tLm, p.xz*lmK.xy+lmK.zw).r*1.7; return vec3(1.0, .64, .30)*l*l*1.0*exp(-max(p.y-1., 0.)*.10)*(.50+.50*max(n.y, 0.))*3.2*raun(p.xz); }`;
 const HEAD = LAMP+`
-precision highp sampler2DArray; uniform float uNight, uTime, uSig; uniform sampler2DArray tC, tN, tB; uniform vec4 uM[40], uT[40]; varying vec4 vC; varying vec4 vX; varying vec2 vT; varying vec3 vSeed; varying vec3 vWp; varying vec3 vWn; float gKind, gRough, gMetal, gAO, gGlass; vec3 gBase, gN, gEm;
+precision highp sampler2DArray; uniform float uN0, uTime, uSig; float gRa = 1.;
+#define uNight (uN0*gRa)
+ uniform sampler2DArray tC, tN, tB; uniform vec4 uM[40], uT[40]; varying vec4 vC; varying vec4 vX; varying vec2 vT; varying vec3 vSeed; varying vec3 vWp; varying vec3 vWn; float gKind, gRough, gMetal, gAO, gGlass; vec3 gBase, gN, gEm;
 #ifdef CAR
 varying vec4 vTint;
 #endif
@@ -54,7 +59,7 @@ vec3 bump(vec3 n, vec3 T, vec3 B, vec3 m, float k){ return normalize(n*max(m.z, 
 // looks into a room behind a pane of glass
 vec3 room(vec2 p, vec3 d, vec2 sz, float dep, float rn, float lit){ d.z = max(d.z, .05); vec3 i = 1./d; float tx = ((d.x > 0. ? sz.x : -sz.x)-p.x)*i.x, ty = ((d.y > 0. ? sz.y : -sz.y)-p.y)*i.y, tz = dep*i.z, t = min(tz, min(tx, ty)); vec3 h = vec3(p, 0.)+d*t; vec3 c = mix(vec3(.62, .56, .46), vec3(.44, .52, .54), rn); float sh = 1.;
 if (t == tz) { c *= .85; float f = step(abs(h.x-(rn-.5)*sz.x), sz.x*.28)*step(h.y, -sz.y*(.1+.3*rn))*1.; c = mix(c, vec3(.20, .13, .08)*(.6+rn), f); f = step(abs(h.x+(rn-.3)*sz.x*.8), .34)*step(abs(h.y-sz.y*.25), .26); c = mix(c, vec3(.30, .16, .10), f); } else if (t == ty) { c = d.y > 0. ? vec3(.75) : vec3(.30, .22, .16); sh = .9; } else { c *= .7; sh = .8; }
-float fall = exp(-h.z*.32); vec3 day = c*sh*(.030+.26*fall*fall); vec3 L = vec3(0., sz.y*.9, dep*.5)-h; vec3 nig = c*sh*mix(vec3(1.25, .82, .44), vec3(.88, .98, 1.06), step(.66, fract(rn*7.3)))*(2.0/(1.2+dot(L, L)*.5)); return mix(day*(1.-uNight*.985), nig, lit*(.10+.90*uNight)); }
+float fall = exp(-h.z*.32); vec3 day = c*sh*(.030+.26*fall*fall); vec3 L = vec3(0., sz.y*.9, dep*.5)-h; vec3 nig = c*sh*mix(vec3(1.25, .82, .44), vec3(.88, .98, 1.06), step(.66, fract(rn*7.3)))*(2.0/(1.2+dot(L, L)*.5)); return mix(day*(1.-uN0*.985), nig, lit*(.10+.90*uNight)); }
 `;
 const SURF = `
 gKind = floor(vX.w+.5); gBase = pow(vC.rgb, vec3(2.2)); gRough = clamp(vX.y/255., .06, 1.); gMetal = vX.z/255.; gAO = 1.; gGlass = 0.; gEm = vec3(0.); float ly = floor(vX.x+.5); vec3 wn = normalize(vWn); gN = wn; vec3 V = normalize(vWp-cameraPosition); float dist = length(vWp-cameraPosition); vec2 gx = dFdx(vT), gy = dFdy(vT); vec3 px = dFdx(vWp), py = dFdy(vWp);
@@ -63,6 +68,9 @@ gKind = floor(vX.w+.5); gBase = pow(vC.rgb, vec3(2.2)); gRough = clamp(vX.y/255.
 #endif
 #ifdef WALL
 { float n = -vWp.z; if (vWp.y > -.3 && (abs(n+260.) < 10.6 || abs(n+20.) < 10.6 || abs(n-340.) < 10.6 || abs(n+700.) < 11.8 || abs(n-665.) < 11.8)) discard; }
+#endif
+#if !defined( CAR ) && !defined( PERSON ) && !defined( HELD )
+if (uN0 > .01) gRa = raun(vWp.xz);
 #endif
 #ifdef CAR
 if (gKind == 3.) { gBase = vTint.rgb; gRough = .30; float fl = hh21(floor(vWp.xz*900.)+floor(vWp.y*900.)); gRough += .05*fl; }
@@ -104,7 +112,8 @@ diffuseColor.rgb = gBase;
 #ifdef GLASS
 diffuseColor.a = max(vC.a, .22);
 #endif`;
-const EMIS = `totalEmissiveRadiance += gEm; if (uNight > .01) totalEmissiveRadiance += diffuseColor.rgb*(1.-gMetal*.7)*lampAt(vWp, wn)*uNight*gAO;
+const EMIS = `if (uWv.w > 0.) { float d = distance(vWp.xz, uWv.xy)-uWv.z; totalEmissiveRadiance += vec3(1., .52, .15)*uWv.w*exp(-abs(d)*(d > 0. ? .8 : .11))*(.10+diffuseColor.rgb*1.6); }
+totalEmissiveRadiance += gEm; if (uNight > .01) totalEmissiveRadiance += diffuseColor.rgb*(1.-gMetal*.7)*lampAt(vWp, wn)*uNight*gAO;
 if (gKind == 1.) totalEmissiveRadiance += gBase*uNight*3.4;
 #ifdef CAR
 else if (gKind == 4.) totalEmissiveRadiance += gBase*(.12+uNight*1.6+vTint.a*6.); else if (gKind == 8.) { float f = step(.5, fract(uTime*2.3+(gBase.r > gBase.b ? 0. : .5))); totalEmissiveRadiance += (gBase.r > gBase.b ? vec3(1., .02, .01) : vec3(.02, .12, 1.))*f*vTint.r*5.; }
@@ -114,7 +123,7 @@ else if (gKind == 4.) totalEmissiveRadiance += gBase*(.25+uNight*1.3);
 else if (gKind >= 5. && gKind <= 7.) { float ph = mod(uSig+(vSeed.z > .5 ? 0. : 14.), 28.); float st = ph < 11.5 ? 7. : ph < 14. ? 6. : 5.; vec3 c = gKind == 5. ? vec3(1., .05, .02) : gKind == 6. ? vec3(1., .42, .02) : vec3(.03, 1., .22); totalEmissiveRadiance += c*(st == gKind ? 4.2 : .02); }`;
 export function material(o = {}) {
   const m = new THREE.MeshStandardMaterial({ roughness: 1, metalness: 1, transparent: !!o.glass, depthWrite: !o.glass, side: o.double ? THREE.DoubleSide : THREE.FrontSide }), D = {}; for (const k of ['car', 'glass', 'wall', 'hill', 'person', 'nearfade', 'held']) if (o[k]) D[k.toUpperCase()] = 1; m.defines = { ...m.defines, ...D, STANDARD: '' }; m.customProgramCacheKey = () => 'city'+Object.keys(D).join();
-  m.onBeforeCompile = s => { Object.assign(s.uniforms, { uNight: U.night, uTime: U.time, uSig: U.sig, tC: U.tC, tN: U.tN, tB: U.tB, tP: U.tP, tPN: U.tPN, tH: U.tH, uM: U.uM, uT: U.uT, tLm: U.tLm, lmK: U.lmK });
+  m.onBeforeCompile = s => { Object.assign(s.uniforms, { uN0: U.night, uA: U.uA, uWv: U.uWv, uTime: U.time, uSig: U.sig, tC: U.tC, tN: U.tN, tB: U.tB, tP: U.tP, tPN: U.tPN, tH: U.tH, uM: U.uM, uT: U.uT, tLm: U.tLm, lmK: U.lmK });
     s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>
 attribute vec4 aCol; attribute vec4 aX; varying vec4 vC; varying vec4 vX; varying vec2 vT; varying vec3 vSeed; varying vec3 vWp; varying vec3 vWn;
 #ifdef CAR
@@ -154,7 +163,7 @@ vec3 sway(vec3 p, vec3 root, float tip, float ph, float H){ float g = .55+.45*si
 const LV = `attribute vec4 aW; varying vec2 vT; varying vec3 vWp; varying float vLeaf, vAO, vRnd; ${WIND}`, LVP = `
 mat4 IM = modelMatrix*instanceMatrix; vec4 wq = IM*vec4(transformed, 1.); vec3 rt = IM[3].xyz; wq.xyz = sway(wq.xyz, rt, aW.x/255., aW.y/255., 8.); vT = uv; vLeaf = aW.z; vAO = aW.w/255.; vRnd = fract(rt.x*.137+rt.z*.293); vWp = wq.xyz; vec4 mvPosition = viewMatrix*wq; gl_Position = projectionMatrix*mvPosition;`;
 const LF = `varying vec2 vT; varying vec3 vWp; varying float vLeaf, vAO, vRnd; uniform sampler2D tL; vec4 leaf(){ float c = floor(vLeaf+.5)-1.; vec2 q = clamp(vT, .004, .996); vec2 u = (vec2(mod(c, 2.), 1.-floor(c/2.))+q)*.5; return texture2D(tL, u, -.6); }`;
-export function leafMaterial() { const m = new THREE.MeshStandardMaterial({ roughness: 1, metalness: 0, side: THREE.DoubleSide, alphaToCoverage: true }); m.customProgramCacheKey = () => 'leaf'; m.onBeforeCompile = s => { Object.assign(s.uniforms, { uTime: U.time, uWind: U.wind, tL: U.tL, tC: U.tC, tN: U.tN, tLm: U.tLm, lmK: U.lmK, uNight: U.night }); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\n'+LV).replace('#include <project_vertex>', LVP).replace('#include <worldpos_vertex>', 'vec4 worldPosition = wq;'); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nprecision highp sampler2DArray; uniform sampler2DArray tC, tN; uniform float uNight;\n'+LAMP+LF).replace('#include <map_fragment>', `
-vec3 trans = vec3(0.); float isL = step(.5, vLeaf); if (isL > .5) { vec4 l = leaf(); float a = (l.a-.42)/max(fwidth(l.a), .0001)+.5; if (a < .02) discard; diffuseColor.a = clamp(a, 0., 1.); vec3 c = l.rgb*mix(vec3(.84, .96, .72), vec3(1.10, 1.02, .78), vRnd); diffuseColor.rgb = c*1.25; trans = c; } else { vec3 c = texture(tC, vec3(vT*vec2(1.6, 1.6), 1.)).rgb; diffuseColor.rgb = c*.78; diffuseColor.a = 1.; } diffuseColor.rgb *= .45+.55*vAO; if (uNight > .01) trans += 0.;`).replace('#include <emissivemap_fragment>', 'if (uNight > .01) totalEmissiveRadiance += diffuseColor.rgb*lampAt(vWp, vec3(0., .4, 0.))*uNight*.9;').replace('#include <roughnessmap_fragment>', 'float roughnessFactor = mix(.95, .58, isL);').replace('#include <normal_fragment_begin>', 'vec3 normal = normalize(vNormal); vec3 nonPerturbedNormal = normal; float faceDirection = 1.;').replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
+export function leafMaterial() { const m = new THREE.MeshStandardMaterial({ roughness: 1, metalness: 0, side: THREE.DoubleSide, alphaToCoverage: true }); m.customProgramCacheKey = () => 'leaf'; m.onBeforeCompile = s => { Object.assign(s.uniforms, { uTime: U.time, uWind: U.wind, tL: U.tL, tC: U.tC, tN: U.tN, tLm: U.tLm, lmK: U.lmK, uA: U.uA, uWv: U.uWv, uNight: U.night }); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\n'+LV).replace('#include <project_vertex>', LVP).replace('#include <worldpos_vertex>', 'vec4 worldPosition = wq;'); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nprecision highp sampler2DArray; uniform sampler2DArray tC, tN; uniform float uNight;\n'+LAMP+LF).replace('#include <map_fragment>', `
+vec3 trans = vec3(0.); { float ld = length(vViewPosition); if (ld < 4.2 && fract(52.9829189*fract(dot(gl_FragCoord.xy, vec2(.06711056, .00583715)))) > (ld-1.4)/2.8) discard; } float isL = step(.5, vLeaf); if (isL > .5) { vec4 l = leaf(); float a = (l.a-.42)/max(fwidth(l.a), .0001)+.5; if (a < .02) discard; diffuseColor.a = clamp(a, 0., 1.); vec3 c = l.rgb*mix(vec3(.84, .96, .72), vec3(1.10, 1.02, .78), vRnd); diffuseColor.rgb = c*1.25; trans = c; } else { vec3 c = texture(tC, vec3(vT*vec2(1.6, 1.6), 1.)).rgb; diffuseColor.rgb = c*.78; diffuseColor.a = 1.; } diffuseColor.rgb *= .45+.55*vAO; if (uNight > .01) trans += 0.;`).replace('#include <emissivemap_fragment>', 'if (uNight > .01) totalEmissiveRadiance += diffuseColor.rgb*lampAt(vWp, vec3(0., .4, 0.))*uNight*.9;').replace('#include <roughnessmap_fragment>', 'float roughnessFactor = mix(.95, .58, isL);').replace('#include <normal_fragment_begin>', 'vec3 normal = normalize(vNormal); vec3 nonPerturbedNormal = normal; float faceDirection = 1.;').replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
 { float back = max(0., dot(normalize(vViewPosition), -directionalLights[0].direction)); reflectedLight.directDiffuse += isL*trans*vec3(.95, 1.05, .35)*directionalLights[0].color*sunLit*(.10+.42*pow(back, 3.))*vAO*.42; }`).replace('#include <aomap_fragment>', 'reflectedLight.indirectDiffuse *= .25+.75*vAO; reflectedLight.indirectSpecular *= vAO*.5; reflectedLight.directSpecular *= .5;') }; return m }
 export function leafDepth() { const m = new THREE.MeshDepthMaterial({ side: THREE.DoubleSide }); m.customProgramCacheKey = () => 'leafd'; m.onBeforeCompile = s => { Object.assign(s.uniforms, { uTime: U.time, uWind: U.wind, tL: U.tL }); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\n'+LV).replace('#include <project_vertex>', LVP); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\n'+LF).replace('#include <map_fragment>', 'if (vLeaf > .5 && leaf().a < .4) discard;') }; return m }

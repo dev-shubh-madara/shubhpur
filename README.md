@@ -18,6 +18,8 @@ Old Vorane is the town you grew up in: brick blocks, the garage, the ring road. 
 - Walk into two malls, The Galleria and the City Arcade. 38 shops with real stock on the shelves, shoppers, guards and escalators. Buy clothes, food, armour and gear
 - Go out at night: Voltage, next to the garage, and Nocturne on the island. DJ, light show, bar, a stage act, and a dance floor where you can ask somebody to dance for $500. Tap Space on the beat to dance well
 - Become somebody else. Press L and buy Adrian Cross, Zayn Kord or the Boss. The rich ones walk like they own the street. The Boss costs $10 and lasts until you close the game: a private jet you can fly, five bodyguards, an Ignis, a Falke GT and every gun with 999 rounds
+- Push the police to three stars as the Boss and his army turns up: 100 guards, 20 tanks and 10 planes. They fight until the stars are gone
+- The Aegis, his war car. It drives, it flies at 800 km/h, it cannot be wrecked, and it carries 100,000 rounds and 10,000 homing missiles. Press T inside it to start a tank war: 10,000 enemy tanks, about twenty on the map at a time
 - Buy a home: a loft in the old town, a villa by the shore, or a penthouse 48 metres above the island
 - Five women live around the city, and each has her own taste. Talk, bring flowers, go to dinner. The first time you ask, one in ten says yes, after that it is six in ten. Love and trust grow, she kisses you only if she wants to as well, and with enough trust and a home there is a wedding at sunset. You choose what she wears
 - Pick pockets. Come up behind somebody, stay out of their sight (it is drawn on the floor), hold E and let go when the thing you want slides into the frame. Lift clean several times in a row and it pays more. Silk, in the arcade shop, buys what you find
@@ -59,6 +61,8 @@ Gamepads work too, and touch buttons appear on phones. A laptop or PC is the bes
 
 In the jet: hold W to take off, point the mouse where you want to go, S slows down, Shift is the boost, F jumps out with a glider.
 
+In the Aegis: F switches between driving and flying. Mouse to aim and steer, left click for the cannons, hold right click for missiles. W faster, S slower, Shift boost, Space up, X down. E lands it and lets you out.
+
 ## Run it on your own machine
 
 The game loads its files over HTTP, so start a small server in this folder:
@@ -88,6 +92,7 @@ Plain JavaScript modules and [three.js](https://threejs.org), with no build step
 | `src/mall.js` | The two malls: shoppers, guards, shops and pickpocketing |
 | `src/fun.js` | The Needle, the glider, the wheel, the race track, stunts and slots |
 | `src/police.js`, `src/heavy.js` | Wanted level, tanks, jets and explosions |
+| `src/army.js` | The Boss's army, the Aegis and the tank war |
 | `src/gangs.js` | Gang hideouts |
 | `src/missions.js` | Story, taxi fares and collectibles |
 | `src/shade.js`, `src/look.js` | Surfaces, sun, sky, rain, street lights, smoke and fire |

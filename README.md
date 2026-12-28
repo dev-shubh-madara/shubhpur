@@ -33,7 +33,7 @@ Old Vorane is the town you grew up in: brick blocks, the garage, the ring road. 
 
 Progress is saved in your browser.
 
-The first load is about 53 MB, and the malls, homes and extra characters add about 19 MB in the background. The browser keeps the files, so it opens much faster after that.
+The first load is about 53 MB, and the malls, homes and extra characters add about 19 MB in the background. The Aegis is another 3 MB, and only the Boss downloads it. The browser keeps the files, so it opens much faster after that.
 
 ## Controls
 
@@ -47,9 +47,10 @@ The first load is about 53 MB, and the malls, homes and extra characters add abo
 | Shift | Sprint |
 | Space | Jump, dodge in a fight, handbrake in a vehicle |
 | E | Enter, leave, talk, use. Hold it behind somebody in a mall to pick a pocket |
-| M | Map, click it to set a route |
+| M | Map. Scroll to zoom, drag to move, click to set a route |
 | T | Take passengers in the Tuk |
 | L | Characters, homes and love |
+| Q / E | Change page while the menu is open |
 | G | Call your own vehicle |
 | H / B | Horn / look back |
 | R | Reload, radio in a vehicle |
@@ -61,7 +62,7 @@ Gamepads work too, and touch buttons appear on phones. A laptop or PC is the bes
 
 In the jet: hold W to take off, point the mouse where you want to go, S slows down, Shift is the boost, F jumps out with a glider.
 
-In the Aegis: F switches between driving and flying. Mouse to aim and steer, left click for the cannons, hold right click for missiles. W faster, S slower, Shift boost, Space up, X down. E lands it and lets you out.
+In the Aegis: F switches between driving and flying. Mouse to aim and steer, left click for the cannons, hold right click or K for missiles. W faster, S slower, Shift boost, Space up, X down. E lands it and lets you out.
 
 ## Run it on your own machine
 
@@ -77,7 +78,7 @@ Graphics is set to automatic and adjusts itself to your machine. If it still fee
 
 ## How it is put together
 
-Plain JavaScript modules and [three.js](https://threejs.org), with no build step. The cities, malls, vehicles and guns were modelled in Blender, and the light inside the malls was baked there too. The people are MakeHuman bodies moved by real motion recordings. Everything is packed into the `data` folder.
+Plain JavaScript modules and [three.js](https://threejs.org), with no build step. The cities, malls, vehicles and guns were modelled in Blender, and the light inside the malls was baked there too. The loading screens and the pictures in the menus are Blender renders, and the map is the city itself photographed from above. The people are MakeHuman bodies moved by real motion recordings. Everything is packed into the `data` folder.
 
 | File | What it does |
 | --- | --- |

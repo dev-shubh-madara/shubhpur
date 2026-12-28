@@ -5,7 +5,7 @@ import { Person, loadVip, shout } from './people.js';
 import { makeCar, removeCar } from './vehicle.js';
 import { GUNS, equip, gunner } from './combat.js';
 import { LAW, crime } from './police.js';
-import { HUD, toast, banner, rupee, $ } from './hud.js';
+import { HUD, toast, banner, rupee, flight, $ } from './hud.js';
 import * as MI from './missions.js';
 import { S as SFX } from './audio.js';
 import { camera } from './player.js';
@@ -83,7 +83,7 @@ export function stepRich(dt, P, I) {
   if (!BOSS.on) return null; if (P.man === 'boss') { if (!BOSS.crew.length) makeCrew(); crew(dt, P); escort(dt, P) }
   if (J.back > 0 && (J.back -= dt) <= 0) { J.away = false; park() } if (J.root) { J.root.visible = !J.dead && Math.hypot(G.camera.position.x-J.x, G.camera.position.z-J.z) < 1800; if (J.away) { J.x += Math.sin(J.h)*110*dt; J.z += Math.cos(J.h)*110*dt; J.y += 22*dt; J.r = damp(J.r, 0, 1, dt) } J.root.position.set(J.x, J.y, J.z); J.root.rotation.set(-J.p, J.h, J.r); J.gearM.visible = J.gear > .05; J.gearM.position.y = (1-J.gear)*1.1; J.stairs.visible = !J.on && !J.away }
   if (!J.on && !J.away && !J.dead) HUD.marks.push({ x: J.x, z: J.z, k: 'jet' }); for (const k in BOSS.cars) { const c = BOSS.cars[k]; if (c && c !== P.car && G.cars.includes(c)) HUD.marks.push({ x: c.x, z: c.z, k: 'garage' }) }
-  const h = $('jet'), alt = J.on ? Math.max(0, J.y-WH-Math.max(0, ground(J.x, J.z, J.y).h)) : 0; if (J.on || !P.jet) h.hidden = !J.on; if (J.on) { const t = `<b>${Math.round(J.v*3.6)}</b> km/h<b>${Math.round(alt)}</b> m<small>${!J.air ? J.v > 46 ? 'Pull the mouse up' : 'Hold W to take off' : J.v < 48 ? 'Too slow, hold W' : alt < 90 ? 'Gear down below 90 m. F to jump out with a glider' : 'W faster, S slower, Shift boost, F to jump out with a glider'}</small>`; if (h.innerHTML !== t) h.innerHTML = t; G.jetV = J.v*.6+J.thr*30; if (!J.air && J.v < 4) use = { t: '<b>E</b> Leave the jet', f: () => out(P) }; else use = { t: '', f() {} } } else { if (!P.jet) G.jetV = 0; if (!P.car && !P.jet && !P.dead && !J.away && !J.dead) { const d = door(); if (Math.hypot(P.x-d.x, P.z-d.z) < 3.4) use = { t: '<b>E</b> Board your jet', f: () => LAW.stars > 2 ? toast('The tower will not clear you with the police around.') : board(P) } } }
+  const alt = J.on ? Math.max(0, J.y-WH-Math.max(0, ground(J.x, J.z, J.y).h)) : 0; if (!J.on && !P.jet) flight(null); if (J.on) { flight({ v: Math.round(J.v*3.6), alt: Math.round(alt), c: [['Landing gear', alt < 90 ? 'Down' : 'Up']], hold: !J.air || J.v < 48, keys: !J.air ? [J.v > 46 ? ['Mouse', 'Pull up'] : ['W', 'Hold to take off']] : J.v < 48 ? [['W', 'Too slow, hold it']] : [['W', 'Faster'], ['S', 'Slower'], ['Shift', 'Boost'], ['F', 'Jump out with a glider']] }, dt); G.jetV = J.v*.6+J.thr*30; if (!J.air && J.v < 4) use = { t: '<b>E</b> Leave the jet', f: () => out(P) }; else use = { t: '', f() {} } } else { if (!P.jet) G.jetV = 0; if (!P.car && !P.jet && !P.dead && !J.away && !J.dead) { const d = door(); if (Math.hypot(P.x-d.x, P.z-d.z) < 3.4) use = { t: '<b>E</b> Board your jet', f: () => LAW.stars > 2 ? toast('The tower will not clear you with the police around.') : board(P) } } }
   return stepArmy(dt, P) || use;
 }
 export function drawRich(dt, c) { drawArmy(dt, c); for (const g of BOSS.crew) if (!g.off || g.obj.visible) g.draw(dt, c); for (const g of BOSS.crew) if (g.gv && g.off) g.gv.visible = false }

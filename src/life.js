@@ -69,7 +69,7 @@ export function makeGirls() {
 const near_ = (p, P, back) => { const s = Math.sin(P.h), k = Math.cos(P.h), q = { x: P.x-k*.85-s*(back || .3), z: P.z+s*.85-k*(back || .3) }; pushCircle(q, .3, P.y+.1); p.x = q.x; p.z = q.z; p.y = ground(q.x, q.z, P.y+.3).h; p.h = P.h; p.v = 0; p.off = false; p.car = null; p.bd.arms = null; p.lean = false; p.obj.scale.setScalar(1); p.bd.tuck(1); p.now = null; p.bd.first = true; p.play('idle', 0) };
 const wearD = (id, d) => { const p = girls[id]; L_(id).dress = d; p.wear(mix(id, d)); G.reshadow = 1 };
 // she sits next to you, or behind you on the bike
-function ride_(p, c) { sit(p, c); const s = c.S.seat[0], k = Math.cos(c.h), n = Math.sin(c.h); if (c.S.bike) { p.x -= n*.42; p.z -= k*.42; p.y += .06 } else { p.x -= k*2*s; p.z += n*2*s } p.obj.position.set(p.x, p.y, p.z); p.bd.arms = lap }
+export function ride_(p, c) { sit(p, c); const s = c.S.seat[0], k = Math.cos(c.h), n = Math.sin(c.h); if (c.S.bike) { p.x -= n*.42; p.z -= k*.42; p.y += .06 } else { p.x -= k*2*s; p.z += n*2*s } p.obj.position.set(p.x, p.y, p.z); p.bd.arms = lap }
 // hands resting, not on a wheel that is not there
 const lap = b => { const J = b.J; b.reach('L', J[0]+.09, J[1]+.13, J[2]+.30, null, 1, .6, -.7, -.3); b.reach('R', J[0]-.07, J[1]+.13, J[2]+.31, null, 1, -.6, -.7, -.3) };
 let bond = 0, hitV = 0, starred = 0;

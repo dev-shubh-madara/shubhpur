@@ -34,7 +34,7 @@ export class Person {
   follow() { const r = this.bd.rag; if (r) { this.x = r.p[0]; this.z = r.p[2]; this.y = r.gy } }
   hurtBy(fx, fz, n, high) { const c = Math.cos(this.h), s = Math.sin(this.h), lx = fx*c-fz*s, lz = fx*s+fz*c; this.bd.kick((high ? 1 : -.8)*lz*n, (Math.random()-.5)*n*1.3+lx*n*.6, -lx*n) }
   wear(kind) { if (!GEO[kind]) kind = this.kind; this.bd.skin(kind); this.bd.geos = geos(kind, 0); this.bd.me.geometry = this.bd.geos[1]; this.worn = kind }
-  draw(dt, cam) { const o = this.obj, b = this.bd, d = cam ? Math.hypot(this.x-cam.x, this.z-cam.z) : 0; if (this.off) { o.visible = false; return } o.visible = d < 130*(G.settings.crowd > .6 ? 1 : .7) && (d < 9 || inView(this.x, this.y+1, this.z, 1.8)); if (!b.rag) { o.position.set(this.x, this.y, this.z); if (!this.lean) o.rotation.set(0, this.h, 0) } this.acc += dt; const near = this.hero || d < 7.5*(G.settings.near || 1); if (o.visible) { const g = b.geos[near ? 0 : 1]; if (b.me.geometry !== g) b.me.geometry = g } if ((o.visible && (d < 30 || this.acc > (d < 60 ? .035 : .1))) || (this.acc > .5) || (b.rag && this.acc > .05)) { const q = Math.min(this.acc, .1); if (b.clip !== 'move' && !CLIP[b.clip].loop && this.acc > q) b.t += (this.acc-q)*b.rate; b.update(q); this.acc = 0 } }
+  draw(dt, cam) { if (this.still) dt = this.stillN > 0 ? (this.stillN--, .03) : 0; const o = this.obj, b = this.bd, d = cam ? Math.hypot(this.x-cam.x, this.z-cam.z) : 0; if (this.off) { o.visible = false; return } o.visible = d < (this.far_ ? 320 : 130*(G.settings.crowd > .6 ? 1 : .7)) && (d < 9 || inView(this.x, this.y+1, this.z, 1.8)); if (!b.rag) { o.position.set(this.x, this.y, this.z); if (!this.lean) o.rotation.set(0, this.h, 0) } this.acc += dt; const near = this.hero || d < 7.5*(G.settings.near || 1); if (o.visible) { const g = b.geos[near ? 0 : 1]; if (b.me.geometry !== g) b.me.geometry = g } if ((o.visible && (d < 30 || this.acc > (d < 60 ? .035 : .1))) || (this.acc > .5) || (b.rag && this.acc > .05)) { const q = Math.min(this.acc, .1); if (b.clip !== 'move' && !CLIP[b.clip].loop && this.acc > q) b.t += (this.acc-q)*b.rate; b.update(q); this.acc = 0 } }
 }
 // ------------------------------------------------------------------ people on the pavement
 const lap = (b, i) => [[b.x0+3, -(b.y0+3)], [b.x1-3, -(b.y0+3)], [b.x1-3, -(b.y1-3)], [b.x0+3, -(b.y1-3)]][(i%4+4)%4];
@@ -49,7 +49,7 @@ function place(p, P, first) { if (P.inside) return;
 export function scare(x, z, r, src) { for (const p of G.peds) if (!p.off && !p.role && !p.guard && dist(p, { x, z }) < r && p.state !== 'down') { p.state = 'flee'; p.fear = rnd(6, 11); p.from = src || { x, z }; if (Math.random() < .3) shout.say(p, pick(LINES.flee)) } }
 export function knockDown(p, vx, vz, force, o = {}) { if (p.state === 'down') return; p.state = 'down'; p.t = 0; p.vx = vx; p.vz = vz; p.hp -= force; p.drop(vx, vz, o); if (Math.random() < .6) shout.say(p, pick(LINES.hit)) }
 export function stepPeds(dt, P) {
-  const limit = P.inside ? 0 : Math.round(CN*G.settings.crowd);
+  const limit = P.inside || G.empty ? 0 : Math.round(CN*G.settings.crowd);
   for (const p of G.peds) {
     if (p.role || p.mall) continue; const d = dist(p, P); if (p.off) { if (p.idx < limit && P.y < 30) place(p, P, G.fresh); continue } if (d > 120 || p.idx >= limit) { p.off = true; continue }
     p.t += dt; let v = 0, tx = null, tz = null;

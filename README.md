@@ -14,7 +14,9 @@ Old Vorane is the town you grew up in: brick blocks, the garage, the ring road. 
 
 ## What you can do
 
-- Ten story missions, from a simple lift to a last night on the island
+- Forty story missions in four parts, each one harder than the last. It starts with a simple lift. After mission ten the phone rings, and somebody knows what really happened to your father
+- Sneak past guards (the light on the floor is what they can see), defuse bombs, keep a wired car above 50 km/h, hold the garage against a small army, drive a friend to his own funeral. Not everybody makes it to the end, and the last part is best played in the dark with headphones
+- Fail a mission a few times and the other side hits a little softer. The last two long ones remember how far you got
 - Walk into two malls, The Galleria and the City Arcade. 38 shops with real stock on the shelves, shoppers, guards and escalators. Buy clothes, food, armour and gear
 - Go out at night: Voltage, next to the garage, and Nocturne on the island. DJ, light show, bar, a stage act, and a dance floor where you can ask somebody to dance for $500. Tap Space on the beat to dance well
 - Become somebody else. Press L and buy Adrian Cross, Zayn Kord or the Boss. The rich ones walk like they own the street. The Boss costs $10 and lasts until you close the game: a private jet you can fly, five bodyguards, an Ignis, a Falke GT and every gun with 999 rounds
@@ -103,7 +105,9 @@ Plain JavaScript modules and [three.js](https://threejs.org), with no build step
 | `src/police.js`, `src/heavy.js` | Wanted level, tanks, jets and explosions |
 | `src/army.js` | The Boss's army, the Aegis and the tank war |
 | `src/gangs.js` | Gang hideouts |
-| `src/missions.js` | Story, taxi fares and collectibles |
+| `src/missions.js` | The first ten missions, taxi fares and collectibles |
+| `src/chapter2.js` | Missions 11 to 40 and the ending |
+| `src/dread.js` | Guards, sieges, hunters, bombs and the people who only move when you look away |
 | `src/shade.js`, `src/look.js` | Surfaces, sun, sky, rain, street lights, smoke and fire |
 | `src/batch.js` | Draws thousands of objects in a few hundred calls |
 | `src/grass.js` | Grass around the player |

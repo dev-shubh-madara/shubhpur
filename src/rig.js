@@ -2,7 +2,7 @@
 import { THREE, G, clamp, lerp, angle, damp } from './core.js';
 import { DATA, json, ground } from './world.js';
 export let NB = 0, PAR = [], NAMES_ = [], ID = {}, KIND = {}, CLIP = {}; let USE = [], SMP, HQ;
-const TMP = new Float32Array(12); export const RH = {}; // rest directions of each hand
+const TMP = new Float32Array(12); export const LEG = {}, RH = {}; // rest directions of each hand
 export const newPose = () => ({ q: new Float32Array(NB*4).map((v, i) => i%4 === 3 ? 1 : 0), h: new Float32Array(3) });
 // ---------------------------------------------------------------- small quaternion maths on plain arrays
 export function qmul(o, i, a, j, b, k) { const ax = a[j], ay = a[j+1], az = a[j+2], aw = a[j+3], bx = b[k], by = b[k+1], bz = b[k+2], bw = b[k+3]; o[i] = aw*bx+ax*bw+ay*bz-az*by; o[i+1] = aw*by-ax*bz+ay*bw+az*bx; o[i+2] = aw*bz+ax*by-ay*bx+az*bw; o[i+3] = aw*bw-ax*bx-ay*by-az*bz }
@@ -57,6 +57,7 @@ export class Body {
     // keep the hand's turn relative to the world while the arm moves under it
     q1.set(W[h*4], W[h*4+1], W[h*4+2], W[h*4+3]); aim(a, f, S.x, S.y, S.z, ex, ey, ez); qmul(W, f*4, W, a*4, this.out.q, f*4); const u = aim(f, h, ex, ey, ez, hx, hy, hz); if (hq) q1.slerp(hq, k); // share the wrist's twist with the forearm
     q2.set(W[f*4], W[f*4+1], W[f*4+2], W[f*4+3]).invert().premultiply(q1); const tw = 2*Math.atan2(q2.x*u[0]+q2.y*u[1]+q2.z*u[2], q2.w), ta = angle(tw)*.55; qaxis(T9, 0, u[0], u[1], u[2], ta); qmul(T9, 4, T9, 0, W, f*4); W.set(T9.subarray(4, 8), f*4); W[h*4] = q1.x; W[h*4+1] = q1.y; W[h*4+2] = q1.z; W[h*4+3] = q1.w; J[f*3] = ex; J[f*3+1] = ey; J[f*3+2] = ez; J[h*3] = hx; J[h*3+1] = hy; J[h*3+2] = hz; const c = [ID['fing1.'+s], ID['thumb1.'+s]]; for (const i of c) { qrot(T9, 8, W, h*4, H[i*3]-H[h*3], H[i*3+1]-H[h*3+1], H[i*3+2]-H[h*3+2]); J[i*3] = hx+T9[8]; J[i*3+1] = hy+T9[9]; J[i*3+2] = hz+T9[10] } }
+  legTo(s, x, y, z, k, f) { LEG.to(this, s, x, y, z, k, f) }
   joint(n, o, off) { const i = ID[n], J = this.J, W = this.W; let x = J[i*3], y = J[i*3+1], z = J[i*3+2]; if (off) { qrot(T9, 12, W, i*4, off[0], off[1], off[2]); x += T9[12]; y += T9[13]; z += T9[14] } const h = this.obj.rotation.y, c = Math.cos(h), s = Math.sin(h), p = this.obj.position; return o.set(p.x+x*c+z*s, p.y+y, p.z-x*s+z*c) }
 }
 // ---------------------------------------------------------------- a body that nobody is holding up

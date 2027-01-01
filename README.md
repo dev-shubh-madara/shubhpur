@@ -10,7 +10,7 @@ You are Rudra, back home after three years. Kessler owns half the city and wants
 
 ## Two cities, two bridges
 
-Old Vorane is the town you grew up in: brick blocks, the garage, the ring road. Crown Island is across the water, and it is where the money lives: glass towers, a yacht harbour, a beach, a race track, an airport, a port, a casino and a 300 metre tower with an open roof.
+Old Vorane is the town you grew up in: brick blocks, the garage, the ring road. Crown Island is across the water, and it is where the money lives: glass towers, a yacht harbour, a beach, a race track, an airport, a port, a casino and a 300 metre tower with an open roof. Its east side is Eastgate: brick streets with fire escapes, town houses with front steps, office towers from the thirties, and Justice Square with the District Court.
 
 ## What you can do
 
@@ -22,6 +22,9 @@ Old Vorane is the town you grew up in: brick blocks, the garage, the ring road. 
 - The Aegis, his war car. It drives, it flies at 800 km/h, it cannot be wrecked, and it carries 100,000 rounds and 10,000 homing missiles. Press T inside it to start a tank war: 10,000 enemy tanks, about twenty on the map at a time
 - Buy a home: a loft in the old town, a villa by the shore, or a penthouse 48 metres above the island
 - Five women live around the city, and each has her own taste. Talk, bring flowers, go to dinner. The first time you ask, one in ten says yes, after that it is six in ten. Love and trust grow, she kisses you only if she wants to as well, and with enough trust and a home there is a wedding at sunset. You choose what she wears
+- Take her to a club and dance with her, free of charge
+- See a second woman behind her back, if you dare. Every evening out makes your partner more suspicious, and presents and time with her calm her down. If a girlfriend finds out, she leaves. If your wife finds out, she divorces you: you get ten minutes to appear at the District Court, and the judge gives her sixty percent of your cash, cars and homes. Do not show up and it happens anyway, with the police on your back
+- Get in and out of cars like a person: walk round to the door, pull the handle, one foot in, sit, shut it. Your partner uses the other door, and a driver you throw out climbs out first
 - Pick pockets. Come up behind somebody, stay out of their sight (it is drawn on the floor), hold E and let go when the thing you want slides into the frame. Lift clean several times in a row and it pays more. Silk, in the arcade shop, buys what you find
 - Seven vehicles to own, from a tiny city car to a V10, plus two you have to steal
 - Wanted level: patrol cars first, armoured trucks with rifle squads at three stars, tanks at four, fighter jets at five
@@ -33,7 +36,7 @@ Old Vorane is the town you grew up in: brick blocks, the garage, the ring road. 
 
 Progress is saved in your browser.
 
-The first load is about 53 MB, and the malls, homes and extra characters add about 19 MB in the background. The Aegis is another 3 MB, and only the Boss downloads it. The browser keeps the files, so it opens much faster after that.
+The first load is about 59 MB, and the malls, homes and extra characters add about 19 MB in the background. The Aegis is another 3 MB, and only the Boss downloads it. The browser keeps the files, so it opens much faster after that.
 
 ## Controls
 
@@ -51,6 +54,7 @@ The first load is about 53 MB, and the malls, homes and extra characters add abo
 | T | Take passengers in the Tuk |
 | L | Characters, homes and love |
 | Q / E | Change page while the menu is open |
+| Ctrl + H | Type a code: `ungold`, `godmode`, `savecops`, `night`, `day`, `aegis` |
 | G | Call your own vehicle |
 | H / B | Horn / look back |
 | R | Reload, radio in a vehicle |
@@ -59,6 +63,8 @@ The first load is about 53 MB, and the malls, homes and extra characters add abo
 | Esc | Pause |
 
 Gamepads work too, and touch buttons appear on phones. A laptop or PC is the best way to play.
+
+`godmode` lasts five minutes. `savecops` is a bribe: seven times out of ten nothing happens, otherwise you lose one star.
 
 In the jet: hold W to take off, point the mouse where you want to go, S slows down, Shift is the boost, F jumps out with a glider.
 
@@ -78,7 +84,7 @@ Graphics is set to automatic and adjusts itself to your machine. If it still fee
 
 ## How it is put together
 
-Plain JavaScript modules and [three.js](https://threejs.org), with no build step. The cities, malls, vehicles and guns were modelled in Blender, and the light inside the malls was baked there too. The loading screens and the pictures in the menus are Blender renders, and the map is the city itself photographed from above. The people are MakeHuman bodies moved by real motion recordings. Everything is packed into the `data` folder.
+Plain JavaScript modules and [three.js](https://threejs.org), with no build step. The cities, malls, vehicles and guns were modelled in Blender, and the light inside the malls, homes and courtroom was baked there too. The loading screens and the pictures in the menus are Blender renders, and the map is the city itself photographed from above. The people are MakeHuman bodies moved by real motion recordings. Everything is packed into the `data` folder.
 
 | File | What it does |
 | --- | --- |
@@ -92,6 +98,8 @@ Plain JavaScript modules and [three.js](https://threejs.org), with no build step
 | `src/arms.js`, `src/armoury.js` | Weapon wheel, crosshair and the gun shop |
 | `src/mall.js` | The two malls: shoppers, guards, shops and pickpocketing |
 | `src/fun.js` | The Needle, the glider, the wheel, the race track, stunts and slots |
+| `src/board.js` | Getting in and out of vehicles |
+| `src/affair.js` | Suspicion, divorce and the courtroom |
 | `src/police.js`, `src/heavy.js` | Wanted level, tanks, jets and explosions |
 | `src/army.js` | The Boss's army, the Aegis and the tank war |
 | `src/gangs.js` | Gang hideouts |

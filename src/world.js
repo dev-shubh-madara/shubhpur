@@ -15,7 +15,7 @@ export async function download(onProgress) {
   let box_ = null; try { if (window.caches && !window.EMBED) { caches.delete('shubhpur-files'); box_ = await caches.open('vorane-files'); const ok = new Set(Object.keys(FILES).map(keep)); for (const q of await box_.keys()) if (!ok.has(q.url)) await box_.delete(q) } } catch (_) { box_ = null }
   const one = async f => {
     if (window.EMBED) { const b = window.EMBED[f], bin = atob(b), u = new Uint8Array(bin.length); for (let i = 0; i < u.length; i++) u[i] = bin.charCodeAt(i); window.EMBED[f] = null; DATA[f] = u.buffer; got[f] = FILES[f]; tell(); return }
-    const z = /\.(bin|glb)$/.test(f), old = box_ && await box_.match(keep(f)).catch(() => null); if (old) { const b = new Uint8Array(await old.arrayBuffer()); DATA[f] = z ? await unpack(b) : b.buffer; got[f] = FILES[f]; tell(); return } const u = await bytes('data/'+(z ? f.replace(/\.\w+$/, '')+'-3d.json' : f), n => { got[f] = Math.min(n, FILES[f]); tell() }, FILES[f]);
+    const z = /\.(bin|glb)$/.test(f), old = box_ && await box_.match(keep(f)).catch(() => null); if (old) { const b = new Uint8Array(await old.arrayBuffer()); DATA[f] = z ? await unpack(b) : b.buffer; got[f] = FILES[f]; tell(); return } const u = await bytes('data/'+(z ? f.replace(/\.\w+$/, '')+'-3d.json' : f)+'?size='+FILES[f], n => { got[f] = Math.min(n, FILES[f]); tell() }, FILES[f]);
     if (box_ && u.length === FILES[f]) box_.put(keep(f), new Response(u.slice())).catch(() => {}); DATA[f] = z ? await unpack(u) : u.buffer;
   };
   // five at a time, small ones first: on a weak connection more of them are finished, and kept, before it drops
